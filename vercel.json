@@ -1,6 +1,36 @@
 {
   "redirects": [
     {
+      "source": "/blog/how-to-play-ludo-rules",
+      "destination": "/blog/how-to-play-ludo-rules-safe-squares-and-tips/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-play-ludo-rules/",
+      "destination": "/blog/how-to-play-ludo-rules-safe-squares-and-tips/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/2048-tips-for-beginners",
+      "destination": "/blog/how-to-play-2048-tips-and-strategy/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/2048-tips-for-beginners/",
+      "destination": "/blog/how-to-play-2048-tips-and-strategy/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-calculate-age-between-two-dates",
+      "destination": "/blog/how-to-calculate-age-and-days-between-dates/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-calculate-age-between-two-dates/",
+      "destination": "/blog/how-to-calculate-age-and-days-between-dates/",
+      "permanent": true
+    },
+    {
       "source": "/(.*)",
       "has": [
         {
