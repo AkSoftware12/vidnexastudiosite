@@ -1,6 +1,6 @@
 # Vidnexa Studio
 
-> Vidnexa Studio is an independent studio from India that makes Android apps, 50 free online tools and 19 free browser games. Tools run inside the visitor's browser: files and text are not uploaded. No sign-up is needed. Contact: info@vidnexastudio.com
+> Vidnexa Studio is an independent studio from India that makes Android apps, 50 free online tools and 21 free browser games. Tools run inside the visitor's browser: files and text are not uploaded. No sign-up is needed. Contact: info@vidnexastudio.com
 
 ## Apps
 - [Vidnexa Player](https://vidnexastudio.com/apps/vidnexa-player/): A clean video player for your Android phone.
@@ -80,6 +80,8 @@
 - [Mine Radar](https://vidnexastudio.com/games/mine-radar/): Clear the field without hitting a mine.
 - [Sky Hop](https://vidnexastudio.com/games/sky-hop/): Tap to hop through the moving gaps.
 - [Sliding Puzzle](https://vidnexastudio.com/games/sliding-puzzle/): Numbers or a picture, 3×3 to 5×5.
+- [Sudoku](https://vidnexastudio.com/games/sudoku/): Easy, Medium and Hard puzzles with notes and hints.
+- [Stack Tower](https://vidnexastudio.com/games/stack-tower/): Tap to drop blocks and build the tallest tower.
 - [Teer Nikalo](https://vidnexastudio.com/games/teer-nikalo/): Three arrow, ant and screw puzzles in one free game.
 - [Parking Ustad](https://vidnexastudio.com/games/parking-ustad/): Slide cars out of a tight parking lot before you run out of hearts.
 - [Bus Bharo](https://vidnexastudio.com/games/bus-bharo/): Clear the car jam and fill each bus with passengers of its colour.
@@ -119,6 +121,9 @@
 - [Block Puzzle: 7 Tips to Score Higher and Play Longer](https://vidnexastudio.com/blog/block-puzzle-tips-to-score-higher/): Simple strategy for block puzzle games: keep the board open, plan for the long piece, clear two lines at once and avoid the traps that end a game early.
 - [Cricket Batting Game: How to Time Your Shots for Sixes](https://vidnexastudio.com/blog/cricket-batting-game-timing-tips/): How the timing works in our Cricket Batting game, what gets you out, and how to chase a target with 3 wickets in 2 overs.
 - [Bead Snake 3D: How to Play and Tips to Go Further](https://vidnexastudio.com/blog/bead-snake-3d-how-to-play-and-tips/): How Bead Snake 3D works: steering, bead bundles, numbered blocks, walls and levels, plus simple tips to keep your snake long and reach higher levels.
+- [How to Edit PDF Text Online for Free Without Uploading Your File](https://vidnexastudio.com/blog/edit-pdf-text-online-free-without-uploading/): Change the words in a PDF in your browser, in the same font, size and colour. Double-click a line, type and download. Nothing is uploaded.
+- [Free PDF Editor for Windows: Edit PDFs Without Installing Anything](https://vidnexastudio.com/blog/free-pdf-editor-for-windows-no-install/): A free PDF editor for Windows 10 and 11 that runs in Chrome, Edge or Firefox. Edit text, add text, sign and highlight with no install, no account and no upload.
+- [How to Sign a PDF Online for Free on Your Phone or Computer](https://vidnexastudio.com/blog/how-to-sign-a-pdf-online-free-on-phone-or-pc/): Sign a PDF without printing it: draw your signature or add a picture, place it and download. Works on phone and PC. Nothing is uploaded.
 
 ## Main pages
 - [Home](https://vidnexastudio.com/): Overview of apps, tools, games and guides

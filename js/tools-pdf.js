@@ -2,6 +2,27 @@
 (function () {
   "use strict";
   var VX = window.VX, $ = VX.$;
+  /* A sturdier file picker for the PDF tools. The old one cleared the chosen file straight after the change event, which some phones and browsers treat as "file gone" before it has been read. Now the file is cleared only the next time the picker is opened. */
+  VX.dropzone = function (root, opts) {
+    var box = document.createElement("label");
+    box.className = "drop";
+    box.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><b>' + (opts.title || "Choose a file") + '</b><span>' + (opts.hint || "or drag and drop it here") + '</span>';
+    var inp = document.createElement("input"); inp.type = "file"; inp.accept = opts.accept === "application/pdf" ? "application/pdf,.pdf" : (opts.accept || "*/*"); if (opts.multiple) inp.multiple = true;
+    box.appendChild(inp); root.appendChild(box);
+    var go = function (list) { var a = Array.prototype.slice.call(list || []); if (a.length) opts.onFiles(a); };
+    inp.addEventListener("click", function () { try { inp.value = ""; } catch (e) {} });
+    inp.addEventListener("change", function () { go(inp.files); });
+    ["dragenter", "dragover"].forEach(function (e) { box.addEventListener(e, function (ev) { ev.preventDefault(); box.classList.add("over"); }); });
+    ["dragleave", "drop"].forEach(function (e) { box.addEventListener(e, function (ev) { ev.preventDefault(); box.classList.remove("over"); }); });
+    box.addEventListener("drop", function (ev) { go(ev.dataTransfer && ev.dataTransfer.files); });
+    return box;
+  };
+  (function () {
+    if (document.getElementById("pe-extra-css")) return;
+    var c = document.createElement("style"); c.id = "pe-extra-css";
+    c.textContent = ".pe-hover{position:absolute;pointer-events:none;border-radius:2px;background:rgba(124,58,237,.10);outline:1.5px solid #7C3AED;z-index:2}.pe-bar .pe-ur{display:inline-flex;gap:6px;margin-right:6px;padding-right:10px;border-right:1px solid rgba(255,255,255,.18)}.pe-bar .pe-ur .btn{min-width:84px;font-weight:700}.pe-bar .pe-ur .btn:disabled{opacity:.4}.pe-tip{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:rgba(124,58,237,.14);font-size:14px}";
+    document.head.appendChild(c);
+  })();
 
   function note(r, msg, err, good) { var m = $("#m", r); if (!m) return; m.textContent = msg; m.className = "msg" + (err ? " err" : good ? " good" : ""); }
   function readBuf(f) { return f.arrayBuffer ? f.arrayBuffer() : new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = rej; fr.readAsArrayBuffer(f); }); }
@@ -99,7 +120,8 @@
         var hx = "", bad = 0;
         Array.prototype.forEach.call(text, function (ch) { var c = WIN[ch]; if (c && d.w[c - 32] > 0) hx += hex(c, 1); else { bad++; hx += hex(63, 1); } });
         return { seg: [hx], bad: bad };
-      } };
+      }, width: function (text) { var w = 0; Array.prototype.forEach.call(text, function (ch) { var c = WIN[ch]; w += (c && d.w[c - 32] > 0) ? d.w[c - 32] : 0; }); return w; },
+      can: function (ch) { var c = WIN[ch]; return !!(c && d.w[c - 32] > 0); } };
       cache["look:" + key] = face; return face;
     });
   }
@@ -123,6 +145,30 @@
     }
     return { rev: rev, nb: nb };
   }
+  /* glyph widths (1/1000 em) of a font inside the PDF, so letters from two different fonts can sit side by side without gaps */
+  function pdfWidths(L, d, fdesc, st) {
+    try {
+      var NUM = L.PDFNumber;
+      if (st === "Type0") {
+        var dwo = fdesc.lookupMaybe(L.PDFName.of("DW"), NUM), DW = dwo ? dwo.asNumber() : 1000, W = {}, wa = fdesc.lookupMaybe(L.PDFName.of("W"), L.PDFArray);
+        if (wa) {
+          var i = 0, n = wa.size();
+          while (i < n) {
+            var a = wa.lookup(i), b = wa.lookup(i + 1);
+            if (b instanceof L.PDFArray) { for (var k = 0; k < b.size(); k++) { var bv = b.lookup(k); if (bv instanceof NUM) W[a.asNumber() + k] = bv.asNumber(); } i += 2; }
+            else { var c = wa.lookup(i + 2), lo = a.asNumber(), hi = Math.min(b.asNumber(), lo + 70000); if (c instanceof NUM) for (var q = lo; q <= hi; q++) W[q] = c.asNumber(); i += 3; }
+          }
+        }
+        return function (code) { return W[code] !== undefined ? W[code] : DW; };
+      }
+      var fc = d.lookupMaybe(L.PDFName.of("FirstChar"), NUM), wa2 = d.lookupMaybe(L.PDFName.of("Widths"), L.PDFArray);
+      if (fc && wa2) {
+        var F = fc.asNumber(), desc2 = fdesc.lookupMaybe(L.PDFName.of("FontDescriptor"), L.PDFDict), mwo = desc2 && desc2.lookupMaybe(L.PDFName.of("MissingWidth"), NUM), MW = mwo ? mwo.asNumber() : 0;
+        return function (code) { var v = wa2.lookup(code - F); return v instanceof NUM ? v.asNumber() : MW; };
+      }
+    } catch (e) {}
+    return null;
+  }
   /* find the font already inside the PDF page (by BaseFont) and build an encoder that writes with it */
   function findPdfFace(doc, L, pg, baseName) {
     try {
@@ -144,7 +190,11 @@
       var winOk = false;
       if (!map && st !== "Type0" && !emb) { var en = d.lookup(L.PDFName.of("Encoding")); winOk = !!(en && en.decodeText && en.decodeText() === "WinAnsiEncoding"); }
       if (!map && !winOk) return null;
-      return { tag: hit.tag, kind: "pdf", enc: function (text) {
+      var wid = pdfWidths(L, d, fdesc, st);
+      return { tag: hit.tag, kind: "pdf",
+        can: function (ch) { var c = map ? map.rev[ch] : WIN[ch]; return c !== undefined || (ch === " "); },
+        width: wid ? function (text) { var w = 0, ok = true; Array.prototype.forEach.call(text, function (ch) { var c = map ? map.rev[ch] : WIN[ch]; if (c === undefined) { w += 278; return; } var v = wid(c); if (v == null) ok = false; else w += v; }); return ok ? w : null; } : null,
+        enc: function (text) {
         var seg = [], cur = "", bad = 0;
         Array.prototype.forEach.call(text, function (ch) {
           var c = map ? map.rev[ch] : WIN[ch], nb = map ? map.nb : 1;
@@ -158,6 +208,15 @@
       } };
     } catch (e) { return null; }
   }
+  /* on screen: register the bundled look-alike as a web font so a letter missing from the PDF's own font is drawn in the same weight, not in a thin default font */
+  var vxFaces = {};
+  function lookFace(key) {
+    var fam = "VXL-" + key;
+    if (vxFaces[key]) return fam;
+    vxFaces[key] = 1;
+    try { var ff = new FontFace(fam, "url(" + rootBase() + "fonts/pdf/vx-" + key + ".ttf)"); document.fonts.add(ff); ff.load().catch(function () {}); } catch (e) {}
+    return fam;
+  }
   /* write text with a face at a baseline point (user space), rotated like the page */
   function putText(pg, L, face, tag, text, P, size, color, rot) {
     var e = face.enc(text);
@@ -170,7 +229,7 @@
     return e.bad;
   }
 
-  /* cover the old text, then write the new text in the PDF's own font when it has the letters, else a matching look-alike */
+  /* cover the old text, then write the new text. Letters the PDF's own font has are written with it. A letter the font does not have (a new digit, say) gets a matching bold/italic look-alike, only for that letter, at the same size and baseline. */
   function drawRetext(doc, L, pg, pi, box, rot, o, cache) {
     var B = toUser(box, rot, o.x - 0.5, o.y + o.h);
     pg.drawRectangle({ x: B.x, y: B.y, width: o.w + 1, height: o.h, rotate: L.degrees(rot), color: hexRgb(o.bg, L), borderWidth: 0 });
@@ -179,16 +238,34 @@
     if (!(key in cache)) cache[key] = o.pdfName ? findPdfFace(doc, L, pg, o.pdfName) : null;
     var f = cache[key];
     if (f && f.enc(o.text).bad === 0) { putText(pg, L, f, f.tag, o.text, P, o.size, col, rot); return Promise.resolve({ bad: 0, how: "pdf" }); }
+    /* split into runs: own-font letters and look-alike letters */
+    var runs = [], anyPdf = false;
+    Array.prototype.forEach.call(o.text, function (ch) {
+      var k = (f && f.can(ch)) ? "pdf" : "look"; if (k === "pdf") anyPdf = true;
+      if (runs.length && runs[runs.length - 1].k === k) runs[runs.length - 1].t += ch; else runs.push({ k: k, t: ch });
+    });
+    var mixed = !!(f && anyPdf && f.width);
     return embedLook(doc, L, o.look, cache).then(function (face) {
       var tk = "tag:" + pi + ":" + o.look; if (!cache[tk]) cache[tk] = pg.node.newFontDictionary("VXF", face.ref);
-      return { bad: putText(pg, L, face, cache[tk], o.text, P, o.size, col, rot), how: "look" };
+      if (!mixed) return { bad: putText(pg, L, face, cache[tk], o.text, P, o.size, col, rot), how: "look" };
+      var a = rot * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), adv = 0, bad = 0, usable = true;
+      runs.forEach(function (r) { if (r.k === "pdf" && f.width(r.t) == null) usable = false; });
+      if (!usable) return { bad: putText(pg, L, face, cache[tk], o.text, P, o.size, col, rot), how: "look" };
+      runs.forEach(function (r) {
+        var Q = { x: P.x + adv * cs, y: P.y + adv * sn };
+        if (r.k === "pdf") { bad += putText(pg, L, f, f.tag, r.t, Q, o.size, col, rot); adv += f.width(r.t) * o.size / 1000; }
+        else { bad += putText(pg, L, face, cache[tk], r.t, Q, o.size, col, rot); adv += face.width(r.t) * o.size / 1000; }
+      });
+      return { bad: bad, how: "mix" };
     });
   }
 
   VX.tool("pdf-editor", {
     html: '<div id="dz"></div><div id="ed" hidden>' +
+      '<p class="pe-tip" id="tip"><b>Double-click any text</b> on the page to edit it. It keeps the same font, size and colour. Double-click an empty spot to add new text there.</p>' +
       '<div class="pe-bar" role="toolbar" aria-label="Editor tools">' +
-      '<button type="button" class="btn ghost sm" data-tool="edit">Edit text</button>' +
+      '<span class="pe-ur"><button type="button" class="btn ghost sm" id="undo" disabled title="Undo (Ctrl+Z)">↶ Undo</button><button type="button" class="btn ghost sm" id="redo" disabled title="Redo (Ctrl+Y)">↷ Redo</button></span>' +
+      '<button type="button" class="btn ghost sm" data-tool="edit">Click to edit</button>' +
       '<button type="button" class="btn ghost sm" data-tool="text">Add text</button>' +
       '<button type="button" class="btn ghost sm" data-tool="white">Whiteout</button>' +
       '<button type="button" class="btn ghost sm" data-tool="hl">Highlight</button>' +
@@ -199,7 +276,7 @@
       '</div>' +
       '<div class="pe-opts"><label>Text size <input id="sz" type="number" min="6" max="120" value="16" class="in sm"></label><label>Colour <input id="cl" type="color" value="#111827"></label><button type="button" class="btn ghost sm" id="del" disabled>Delete selected</button>' +
       '<span class="pe-nav"><button type="button" class="btn ghost sm" id="pv" aria-label="Previous page">◀</button><span id="pg">Page 1 of 1</span><button type="button" class="btn ghost sm" id="nx" aria-label="Next page">▶</button></span></div>' +
-      '<p class="gnote" id="hint">Pick a tool, then click on the page. “Edit text” changes existing text in its own font. Drag the ✥ handle to move an item and the corner square to resize it.</p>' +
+      '<p class="gnote" id="hint">Double-click any text to edit it. Use Undo and Redo if you change your mind. Drag the ✥ handle to move an item and the corner square to resize it.</p>' +
       '<form class="pe-cmd" id="cmdf" autocomplete="off"><input id="cmd" class="in" type="text" placeholder="e.g. replace 2024 with 2025" aria-label="Type a command"><button type="submit" class="btn sm">Go</button></form>' +
       '<p class="gnote" id="cmdlog" aria-live="polite">Examples: replace 2024 with 2025 · replace Rahul with Amit on all pages · remove DRAFT · undo</p>' +
       '<div class="pe-wrap" id="wrap"><div class="pe-stage" id="stage"><canvas id="cv"></canvas><div class="pe-layer" id="ly"></div></div></div>' +
@@ -210,6 +287,22 @@
       var st = { pdf: null, bytes: null, name: "edited", pages: [], cur: 0, objs: [], lines: [], tool: null, sel: null, s: 1, nid: 1, busy: false };
       var stage = $("#stage", r), cv = $("#cv", r), ly = $("#ly", r), wrap = $("#wrap", r), measure = document.createElement("canvas").getContext("2d");
       var FONT = "Helvetica, Arial, sans-serif";
+      /* ---- undo / redo: snapshots of everything on every page ---- */
+      var H = { stack: [], i: -1 }, imgStore = {}, imgN = 0, ctimer = null;
+      function snapState() { return JSON.stringify(st.objs.map(function (l) { return l.map(function (o) { var c = {}; for (var k in o) if (k !== "dom" && k !== "data") c[k] = o[k]; return c; }); })); }
+      function commit() {
+        clearTimeout(ctimer); ctimer = null; if (!st.pdf) return;
+        var snap = snapState(); if (H.i >= 0 && H.stack[H.i] === snap) return;
+        H.stack = H.stack.slice(0, H.i + 1); H.stack.push(snap); if (H.stack.length > 100) H.stack.shift(); H.i = H.stack.length - 1; updUR();
+      }
+      function commitSoon() { clearTimeout(ctimer); ctimer = setTimeout(commit, 600); }
+      function updUR() { var u = $("#undo", r), d = $("#redo", r); if (u) u.disabled = H.i <= 0 && !ctimer; if (d) d.disabled = H.i >= H.stack.length - 1; }
+      function restore(snap) {
+        st.objs = JSON.parse(snap); st.objs.forEach(function (l) { l.forEach(function (o) { if (o.t === "img") o.data = imgStore[o.did]; }); });
+        st.sel = null; paint(); updDel(); updUR();
+      }
+      function doUndo() { if (ctimer) commit(); if (H.i <= 0) return false; H.i--; restore(H.stack[H.i]); return true; }
+      function doRedo() { if (ctimer) commit(); if (H.i >= H.stack.length - 1) return false; H.i++; restore(H.stack[H.i]); return true; }
 
       VX.dropzone($("#dz", r), { accept: "application/pdf", multiple: false, title: "Choose a PDF to edit", hint: "Your file stays on your device", onFiles: function (fs) { load(fs[0]); } });
 
@@ -219,7 +312,7 @@
           st.pdf = pdf; st.name = base(f.name); st.cur = 0; st.objs = []; st.lines = []; st.sel = null; st.pages = [];
           for (var i = 0; i < pdf.numPages; i++) st.objs.push([]);
           return Promise.all(Array.apply(null, Array(pdf.numPages)).map(function (_, i) { return pdf.getPage(i + 1).then(function (p) { var vp = p.getViewport({ scale: 1 }); st.pages[i] = { view: p.view, rot: p.rotate || 0, w: vp.width, h: vp.height }; }); }));
-        }).then(function () { $("#dz", r).hidden = true; $("#ed", r).hidden = false; note(r, ""); showPage(0); }).catch(function (e) { note(r, friendly(e), 1); });
+        }).then(function () { $("#dz", r).hidden = true; $("#ed", r).hidden = false; note(r, ""); H = { stack: [], i: -1 }; imgStore = {}; commit(); showPage(0); }).catch(function (e) { note(r, friendly(e), 1); });
       }
 
       function fitWidth() { return Math.max(240, Math.min(wrap.clientWidth - 2, 860)); }
@@ -252,18 +345,20 @@
           var box = el("div", "pe-obj pe-" + o.t + (st.sel === o ? " sel" : "")), inner;
           if (o.t === "text") {
             inner = el("textarea", "pe-ta"); inner.value = o.text; inner.spellcheck = false; inner.rows = 1; inner.setAttribute("aria-label", "Text");
-            inner.addEventListener("input", function () { o.text = inner.value; textSize(o); place(o, box); });
+            inner.addEventListener("input", function () { o.text = inner.value; textSize(o); place(o, box); commitSoon(); updUR(); });
+            inner.addEventListener("blur", commit);
             inner.addEventListener("focus", function () { select(o, true); });
             box.appendChild(inner);
           } else if (o.t === "retext") {
             box.style.background = o.bg;
             inner = el("textarea", "pe-ta pe-rta"); inner.value = o.text; inner.spellcheck = false; inner.rows = 1; inner.setAttribute("aria-label", "Edit this text");
             inner.addEventListener("input", function () {
-              var v = inner.value.replace(/[\r\n]+/g, " "); if (v !== inner.value) inner.value = v; o.text = v; textSize(o); place(o, box);
+              var v = inner.value.replace(/[\r\n]+/g, " "); if (v !== inner.value) inner.value = v; o.text = v; textSize(o); place(o, box); commitSoon(); updUR();
               var odd = Array.prototype.filter.call(v, function (c) { return !WIN[c]; }).length;
               note(r, odd ? "Only English letters, digits and common symbols can be added. " + odd + " other character" + (odd > 1 ? "s" : "") + " will show as ?." : "", odd ? 1 : 0);
             });
-            inner.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); inner.blur(); } });
+            inner.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); inner.blur(); } });
+            inner.addEventListener("blur", commit);
             inner.addEventListener("focus", function () { select(o, true); });
             box.appendChild(inner);
           } else if (o.t === "img") { inner = el("img"); inner.src = o.data; inner.alt = ""; inner.draggable = false; box.appendChild(inner); }
@@ -342,13 +437,12 @@
       function makeRetext(ln, canvas, pageW, text) {
         var g = lineGeom(ln), col = sampleColors(g, canvas, pageW), fo = ln.fo;
         var o = { t: "retext", lineId: ln.id, text: text == null ? ln.str : text, orig: ln.str, x: g.x, y: g.y, cw: g.w, w: g.w, h: g.h, base: ln.base, size: ln.size, color: col.fg, bg: col.bg,
-          fam: '"' + ln.fn + '", ' + (ln.sty.fontFamily || "sans-serif"), pdfName: fo && fo.name, look: pickLook(fo && fo.name, fo) };
+          fam: '"' + ln.fn + '", "' + lookFace(pickLook(fo && fo.name, fo)) + '", ' + (ln.sty.fontFamily || "sans-serif"), pdfName: fo && fo.name, look: pickLook(fo && fo.name, fo) };
         textSize(o); return o;
       }
-      function startEdit(ln) { add(makeRetext(ln, cv, st.pages[st.cur].w)); }
+      function startEdit(ln) { return add(makeRetext(ln, cv, st.pages[st.cur].w)); }
 
       /* ---- command box: "replace A with B", "remove A", "undo" ---- */
-      var hist = [];
       function esc(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
       function say(msg, err) { var n = $("#cmdlog", r); n.textContent = msg; n.className = "gnote" + (err ? " err" : ""); }
       function replaceText(a, b, all) {
@@ -379,20 +473,15 @@
         });
         return chain.then(function () {
           if (!places) return { ok: false, msg: "Could not find “" + a + "” " + (all ? "on any page." : "on this page. Add “on all pages” to search every page, or use Edit text and click the line.") };
-          hist.push({ changed: changed, made: made });
-          st.sel = null; paint(); updDel();
+          st.sel = null; paint(); updDel(); commit();
           return { ok: true, msg: (b ? "Replaced “" + a + "” with “" + b + "”" : "Removed “" + a + "”") + " in " + places + " place" + (places > 1 ? "s" : "") + (all ? " on " + pagesHit + " page" + (pagesHit > 1 ? "s" : "") : " on this page") + ". Check the result, then press Download." };
         });
       }
       function runCmd(raw) {
         var t = raw.trim(); if (!t) return Promise.resolve({ ok: false, msg: "Type a command first." });
         var all = false, m;
-        if (/^undo$/i.test(t)) {
-          var h = hist.pop(); if (!h) return Promise.resolve({ ok: false, msg: "Nothing to undo." });
-          h.changed.forEach(function (c) { c.o.text = c.prev; textSize(c.o); });
-          h.made.forEach(function (c) { var a = st.objs[c.pi]; a.splice(a.indexOf(c.o), 1); });
-          st.sel = null; paint(); updDel(); return Promise.resolve({ ok: true, msg: "Undone." });
-        }
+        if (/^undo$/i.test(t)) return Promise.resolve(doUndo() ? { ok: true, msg: "Undone." } : { ok: false, msg: "Nothing to undo." });
+        if (/^redo$/i.test(t)) return Promise.resolve(doRedo() ? { ok: true, msg: "Redone." } : { ok: false, msg: "Nothing to redo." });
         t = t.replace(/\s+(?:on|in)\s+all\s+pages?\s*$/i, function () { all = true; return ""; }).replace(/\s+(?:everywhere|on every page)\s*$/i, function () { all = true; return ""; });
         if ((m = t.match(/^(?:replace|change)\s+["“'‘](.+?)["”'’]\s+(?:with|to|by)\s+["“'‘]?(.*?)["”'’]?\s*$/i)) || (m = t.match(/^(?:replace|change)\s+(.+?)\s+with\s+(.*?)\s*$/i)) || (m = t.match(/^(?:replace|change)\s+(.+?)\s+(?:to|by)\s+(.*?)\s*$/i))) {
           if (!m[1]) return Promise.resolve({ ok: false, msg: "Say what to replace, e.g. replace 2024 with 2025." });
@@ -419,24 +508,64 @@
             else { o.w = Math.max(10, ow + dx); o.h = o.t === "img" ? o.w / ar : Math.max(6, oh + dy); }
             place(o, box);
           }
-          function up() { h.removeEventListener("pointermove", mvf); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); }
+          function up() { h.removeEventListener("pointermove", mvf); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); commit(); }
           h.addEventListener("pointermove", mvf); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
         });
       }
-      function add(o) { o.id = st.nid++; st.objs[st.cur].push(o); st.sel = null; select(o, true); return o; }
+      function add(o) { o.id = st.nid++; st.objs[st.cur].push(o); st.sel = null; select(o, true); commit(); return o; }
       function centerPos(w, h) { var pg = st.pages[st.cur]; return { x: Math.max(0, (pg.w - w) / 2), y: Math.max(0, pg.h / 3 - h / 2) }; }
-      function addImage(data, w, h, wpt) { var hpt = wpt * h / w, p = centerPos(wpt, hpt); add({ t: "img", data: data, x: p.x, y: p.y, w: wpt, h: hpt }); setTool(null); }
+      function addImage(data, w, h, wpt) { var hpt = wpt * h / w, p = centerPos(wpt, hpt), did = "i" + (++imgN); imgStore[did] = data; add({ t: "img", data: data, did: did, x: p.x, y: p.y, w: wpt, h: hpt }); setTool(null); }
 
       /* ---- tools ---- */
       function setTool(t) {
         st.tool = t;
         Array.prototype.forEach.call(r.querySelectorAll("[data-tool]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-tool") === t)); });
         ly.className = "pe-layer" + (t === "edit" ? " editing" : t ? " armed" : "");
-        $("#hint", r).textContent = t === "edit" ? "Click any text on the page, then type to change it. It keeps the same font, size and colour." : t === "text" ? "Click where the text should go." : t === "white" || t === "hl" ? "Drag on the page to draw a box." : "Pick a tool, then click on the page. “Edit text” changes existing text in its own font. Drag the ✥ handle to move an item and the corner square to resize it.";
+        $("#hint", r).textContent = t === "edit" ? "Click any text on the page, then type to change it. It keeps the same font, size and colour." : t === "text" ? "Click where the text should go." : t === "white" || t === "hl" ? "Drag on the page to draw a box." : "Double-click any text to edit it. Use Undo and Redo if you change your mind. Drag the ✥ handle to move an item and the corner square to resize it.";
         paintHot();
       }
       Array.prototype.forEach.call(r.querySelectorAll("[data-tool]"), function (b) { b.addEventListener("click", function () { var t = b.getAttribute("data-tool"); setTool(st.tool === t ? null : t); }); });
       function pt(e) { var b = ly.getBoundingClientRect(); return { x: (e.clientX - b.left) / st.s, y: (e.clientY - b.top) / st.s }; }
+      /* ---- double-click / double-tap anywhere: edit the text under the pointer, or add text on an empty spot ---- */
+      function hitLine(p) {
+        var lines = st.lines[st.cur] || [], used = {}, best = null, bd = 1e9;
+        st.objs[st.cur].forEach(function (o) { if (o.t === "retext") used[o.lineId] = 1; });
+        lines.forEach(function (ln) {
+          if (used[ln.id]) return;
+          var g = lineGeom(ln), pad = Math.max(2, g.h * 0.15);
+          if (p.x >= g.x - pad && p.x <= g.x + g.w + pad && p.y >= g.y - pad && p.y <= g.y + g.h + pad) { var d = Math.abs(p.y - (g.y + g.h / 2)); if (d < bd) { bd = d; best = ln; } }
+        });
+        return best;
+      }
+      function editAt(p) {
+        var ln = hitLine(p);
+        if (ln) {
+          var g = lineGeom(ln), o = startEdit(ln), ta = o && o.dom && o.dom.querySelector("textarea,input");
+          if (ta) { try { ta.focus(); var k = Math.round(Math.max(0, Math.min(1, (p.x - g.x) / Math.max(1, g.w))) * ta.value.length); ta.setSelectionRange(k, k); } catch (er) {} }
+          return true;
+        }
+        return false;
+      }
+      var hoverBox = null, lastTap = { t: 0, x: 0, y: 0 };
+      function clearHover() { if (hoverBox) { hoverBox.remove(); hoverBox = null; } }
+      ly.addEventListener("pointermove", function (e) {
+        if (st.tool || e.pointerType === "touch" || e.target !== ly) { clearHover(); return; }
+        var ln = hitLine(pt(e)); if (!ln) { clearHover(); ly.style.cursor = ""; return; }
+        var g = lineGeom(ln), sc = st.s; if (!hoverBox) { hoverBox = el("div", "pe-hover"); ly.appendChild(hoverBox); }
+        hoverBox.style.left = (g.x - 1) * sc + "px"; hoverBox.style.top = g.y * sc + "px"; hoverBox.style.width = (g.w + 2) * sc + "px"; hoverBox.style.height = g.h * sc + "px"; ly.style.cursor = "text";
+      });
+      ly.addEventListener("pointerleave", clearHover);
+      ly.addEventListener("pointerdown", function (e) {
+        if (e.target !== ly || st.tool) return;
+        var now = Date.now(), dx = e.clientX - lastTap.x, dy = e.clientY - lastTap.y;
+        if (now - lastTap.t < 380 && dx * dx + dy * dy < 900) {
+          lastTap.t = 0; e.preventDefault(); clearHover();
+          var p0 = pt(e);
+          if (!editAt(p0)) { var o = { t: "text", text: "", size: +$("#sz", r).value || 16, color: $("#cl", r).value, x: p0.x, y: p0.y - 8 }; textSize(o); add(o); }
+          return;
+        }
+        lastTap = { t: now, x: e.clientX, y: e.clientY };
+      });
       ly.addEventListener("pointerdown", function (e) {
         if (e.target !== ly) return;
         var p = pt(e);
@@ -451,17 +580,26 @@
         function mvf(ev) { var q = pt(ev); o2.x = Math.min(p.x, q.x); o2.y = Math.min(p.y, q.y); o2.w = Math.abs(q.x - p.x); o2.h = Math.abs(q.y - p.y); place(o2, box); }
         function up() {
           ly.removeEventListener("pointermove", mvf); ly.removeEventListener("pointerup", up); ly.removeEventListener("pointercancel", up);
-          if (o2.w < 4 || o2.h < 4) { st.objs[st.cur].splice(st.objs[st.cur].indexOf(o2), 1); paint(); } else { o2.id = st.nid++; select(o2, false); }
+          if (o2.w < 4 || o2.h < 4) { st.objs[st.cur].splice(st.objs[st.cur].indexOf(o2), 1); paint(); } else { o2.id = st.nid++; select(o2, false); commit(); }
           setTool(null);
         }
         ly.addEventListener("pointermove", mvf); ly.addEventListener("pointerup", up); ly.addEventListener("pointercancel", up);
       });
 
       $("#del", r).addEventListener("click", delSel);
-      function delSel() { if (!st.sel) return; var a = st.objs[st.cur]; a.splice(a.indexOf(st.sel), 1); st.sel = null; paint(); updDel(); }
+      function delSel() { if (!st.sel) return; var a = st.objs[st.cur]; a.splice(a.indexOf(st.sel), 1); st.sel = null; paint(); updDel(); commit(); }
+      $("#undo", r).addEventListener("click", function () { doUndo(); });
+      $("#redo", r).addEventListener("click", function () { doRedo(); });
+      document.addEventListener("keydown", function (e) {
+        if (!st.pdf || $("#ed", r).hidden || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+        var k = e.key.toLowerCase(), tn = e.target && e.target.tagName, inOther = (tn === "INPUT" && e.target.id !== "cmd" ? 0 : 0);
+        if (e.target && e.target.id === "cmd") return;
+        if (k === "z" && !e.shiftKey) { e.preventDefault(); doUndo(); }
+        else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); doRedo(); }
+      });
       r.addEventListener("keydown", function (e) { if ((e.key === "Delete" || e.key === "Backspace") && st.sel && e.target.tagName !== "TEXTAREA" && e.target.tagName !== "INPUT") { e.preventDefault(); delSel(); } });
-      $("#sz", r).addEventListener("input", function () { if (st.sel && (st.sel.t === "text" || st.sel.t === "retext")) { st.sel.size = Math.max(4, Math.min(120, +this.value || 16)); textSize(st.sel); place(st.sel, st.sel.dom); } });
-      $("#cl", r).addEventListener("input", function () { if (st.sel && (st.sel.t === "text" || st.sel.t === "retext")) { st.sel.color = this.value; place(st.sel, st.sel.dom); } });
+      $("#sz", r).addEventListener("input", function () { if (st.sel && (st.sel.t === "text" || st.sel.t === "retext")) { st.sel.size = Math.max(4, Math.min(120, +this.value || 16)); textSize(st.sel); place(st.sel, st.sel.dom); commitSoon(); updUR(); } });
+      $("#cl", r).addEventListener("input", function () { if (st.sel && (st.sel.t === "text" || st.sel.t === "retext")) { st.sel.color = this.value; place(st.sel, st.sel.dom); commitSoon(); updUR(); } });
       $("#pv", r).addEventListener("click", function () { if (st.cur > 0) showPage(st.cur - 1); });
       $("#nx", r).addEventListener("click", function () { if (st.cur < st.pages.length - 1) showPage(st.cur + 1); });
       $("#new", r).addEventListener("click", function () { $("#ed", r).hidden = true; $("#dz", r).hidden = false; st.pdf = null; note(r, ""); });
@@ -519,7 +657,7 @@
         VX.pdfLib().then(function (L) {
           return L.PDFDocument.load(st.bytes.slice(0)).then(function (doc) {
             return doc.embedFont(L.StandardFonts.Helvetica).then(function (font) {
-              var pages = doc.getPages(), bad = 0, chain = Promise.resolve(), cache = {}, same = 0, close = 0;
+              var pages = doc.getPages(), bad = 0, chain = Promise.resolve(), cache = {}, same = 0, close = 0, mix = 0;
               st.objs.forEach(function (list, i) {
                 if (!list.length) return;
                 var pg = pages[i], info = st.pages[i], box = { x: info.view[0], y: info.view[1], w: info.view[2] - info.view[0], h: info.view[3] - info.view[1] }, rot = info.rot;
@@ -533,7 +671,7 @@
                     });
                   } else if (o.t === "retext") {
                     if (o.text === o.orig) return;
-                    chain = chain.then(function () { return drawRetext(doc, L, pg, i, box, rot, o, cache); }).then(function (res) { bad += res.bad; if (res.how === "pdf") same++; else close++; });
+                    chain = chain.then(function () { return drawRetext(doc, L, pg, i, box, rot, o, cache); }).then(function (res) { bad += res.bad; if (res.how === "pdf") same++; else if (res.how === "mix") mix++; else close++; });
                   } else if (o.t === "white" || o.t === "hl") {
                     var B = toUser(box, rot, o.x, o.y + o.h);
                     pg.drawRectangle({ x: B.x, y: B.y, width: o.w, height: o.h, rotate: L.degrees(rot), color: o.t === "white" ? L.rgb(1, 1, 1) : L.rgb(1, .92, 0), opacity: o.t === "white" ? 1 : .4, blendMode: o.t === "hl" ? L.BlendMode.Multiply : undefined, borderWidth: 0 });
@@ -544,12 +682,12 @@
                   }
                 });
               });
-              return chain.then(function () { return doc.save(); }).then(function (b) { return { b: b, bad: bad, same: same, close: close }; });
+              return chain.then(function () { return doc.save(); }).then(function (b) { return { b: b, bad: bad, same: same, close: close, mix: mix }; });
             });
           });
         }).then(function (o) {
           VX.save(new Blob([o.b], { type: "application/pdf" }), st.name + "-edited.pdf");
-          var extra = (o.same ? " " + o.same + " text change" + (o.same > 1 ? "s" : "") + " used the PDF’s own font." : "") + (o.close ? " " + o.close + " used a close matching font because the PDF’s own font does not contain every letter you typed." : "");
+          var extra = (o.same ? " " + o.same + " text change" + (o.same > 1 ? "s" : "") + " used the PDF’s own font." : "") + (o.mix ? " " + o.mix + " had a letter that the PDF’s font does not contain, so only that letter uses a matching look-alike (same weight and size)." : "") + (o.close ? " " + o.close + " used a close matching font because the PDF’s own font could not be reused." : "");
           note(r, o.bad ? "Done. " + o.bad + " character" + (o.bad > 1 ? "s" : "") + " outside the basic Latin set were replaced with ? because the font cannot draw them." + extra : "Done – your edited PDF has been downloaded." + extra, 0, !o.bad);
         }).catch(function (e) { note(r, "Could not save the PDF. " + e.message, 1); });
       });

@@ -1626,6 +1626,36 @@ A: Yes. Hold the Peek button to see the finished picture.
 Q: Is my best score saved?
 A: Yes, your best number of moves for each size is saved in your browser.
 
+### Sudoku (https://vidnexastudio.com/games/sudoku/)
+Sudoku is a number logic puzzle on a 9×9 grid. Fill every row, column and 3×3 box with the digits 1 to 9 so that none repeats. This version makes a fresh puzzle every time, and each puzzle has exactly one solution, so you can always solve it by logic alone. Pick Easy, Medium or Hard, pencil in notes, use up to three hints and undo your moves. Your best time for each level is saved in your browser.
+
+Q: Is every puzzle solvable?
+A: Yes. Each puzzle is checked to have exactly one solution, so you never need to guess.
+
+Q: What do Easy, Medium and Hard change?
+A: They change how many numbers are given at the start. Fewer given numbers means you need stronger techniques.
+
+Q: What are notes?
+A: Notes let you write small candidate numbers in a square. They are removed automatically when you place a number in the same row, column or box.
+
+Q: Can I type numbers with a keyboard?
+A: Yes. Press 1 to 9 to place a number, the arrow keys to move, Backspace to erase, N for notes and Z to undo.
+
+### Stack Tower (https://vidnexastudio.com/games/stack-tower/)
+Stack Tower is a one-tap arcade game. A block slides across the screen and you tap to drop it on top of the tower. Whatever hangs over the edge is cut off, so the tower gets narrower with every mistake. Drop a block exactly in line for a Perfect, and three Perfects in a row make the tower wider again. It is quick to learn and hard to put down. Your best height is saved in your own browser.
+
+Q: How do I get a Perfect?
+A: Tap when the moving block lines up exactly with the block below. A small gap is allowed.
+
+Q: Why does my tower get thinner?
+A: The part of a block that overhangs the tower is cut off. Missing by a lot cuts a lot.
+
+Q: How do I win?
+A: There is no end. Build as high as you can and beat your best height.
+
+Q: Does it work on a phone?
+A: Yes. Tap anywhere on the game. On a computer you can click or press Space.
+
 ### Teer Nikalo (https://vidnexastudio.com/games/teer-nikalo/)
 Teer Nikalo is a free puzzle game with three puzzles in one: Arrows, Ants and Screws. In the arrow puzzle every arrow leaves in the direction its tip points, and it only gets out if the path to the board edge is clear; otherwise it collides and you lose a heart. Clear the board before time runs out.
 
@@ -2459,7 +2489,7 @@ Many PDFs are not fillable forms, but you still need to write on them: a date, a
 5. Press Download edited PDF.
 
 #### How to correct existing text
-Choose Edit text and click the line you want to change. The editor reads that line's font, size and colour, covers the old words and writes your new words in the same style. When the PDF still holds the letters you type, the new text is drawn with the PDF's own font. If you type a letter the PDF never used, the editor switches to a close matching font such as a look-alike of Arial, Times or Calibri, so the line still looks natural. Press Enter when you finish, then check the page.
+Double-click the line you want to change (or choose Click to edit and click it). The editor reads that line's font, size and colour, covers the old words and writes your new words in the same style. When the PDF still holds the letters you type, the new text is drawn with the PDF's own font. If you type a letter the PDF never used, the editor switches to a close matching font such as a look-alike of Arial, Times or Calibri, so the line still looks natural. Press Enter when you finish, then check the page.
 One thing to know: the old words are covered, not erased. They remain hidden in the file and could still be found by copying or searching. So use this for corrections, not for hiding private information. For scanned pages there is no text to select, so use Whiteout and Add text on top.
 
 #### What it cannot do
@@ -2657,3 +2687,105 @@ A: Yes. Use the left and right arrow keys or A and D.
 
 Q: Is it free?
 A: Yes, completely free, with no sign-up.
+
+### How to Edit PDF Text Online for Free Without Uploading Your File (https://vidnexastudio.com/blog/edit-pdf-text-online-free-without-uploading/)
+Most online PDF editors ask you to upload your file to their server. For a bank form, an ID copy or a company document that is not ideal. The Vidnexa PDF Editor works differently: the PDF is opened and saved inside your own browser, so the file never leaves your phone or computer. This guide shows how to change existing text, what to expect from the result and where the limits are.
+
+#### Change text in three steps
+1. Open the PDF Editor and choose your PDF, or drag the file onto the page.
+2. Double-click the word or line you want to change. A box opens on that text with the cursor where you clicked. On a phone, double-tap.
+3. Type the new words and press Enter, then press Download edited PDF.
+If you double-click an empty part of the page, a new text box opens there, so you can also add text that was never in the PDF. Undo and Redo buttons at the start of the toolbar bring back anything you change by mistake. The keys Ctrl+Z and Ctrl+Y work too.
+
+#### Why the font stays the same
+The editor reads the font, size and colour of the line you pick, covers the old words with the page colour and writes the new words in the same style. When your PDF still contains the letters you type, they are drawn with the PDF's own font. If you type a letter that the PDF never used, for example a new digit in a table of dates, only that letter is drawn with a close matching font in the same weight and size. A bold line stays bold and a regular line stays regular.
+
+#### Replace a word everywhere
+Below the toolbar is a command box. Type replace 2026 with 2027 and press Go to change that text in the current page. Add on all pages to change every page, or type remove DRAFT to take out a word. If the result is not what you wanted, type undo.
+
+#### Things to check before you send the file
+- Zoom in and compare the new text with the old text next to it.
+- Check that long words still fit in the space of the original line.
+- Look at every page, especially if you used replace on all pages.
+- Remember that the old words are covered, not erased, so do not use this to hide private information.
+
+#### What it cannot do
+- Rewrite a whole paragraph and re-flow the lines around it.
+- Edit text inside a scanned picture. For scans use Whiteout and Add text on top.
+- Open a PDF that is protected with a password you do not know.
+- Type in Hindi or other non-Latin scripts.
+
+Q: Is my PDF uploaded to a server?
+A: No. The file is opened and saved inside your browser, so it stays on your device.
+
+Q: Why does one letter look slightly different?
+A: If the PDF's own font does not contain a letter you typed, that letter uses a close matching font in the same weight and size. Zoom in to check the result.
+
+Q: How do I undo a change?
+A: Press the Undo button, press Ctrl+Z, or type undo in the command box.
+
+### Free PDF Editor for Windows: Edit PDFs Without Installing Anything (https://vidnexastudio.com/blog/free-pdf-editor-for-windows-no-install/)
+If you search for a PDF editor for Windows you will find large programs that you have to download, install and often pay for. For small jobs such as fixing a date, filling a form or signing a page, a browser editor is faster. It runs in Chrome, Edge or Firefox on Windows 10 and 11, and it also works on Mac, Linux and Android.
+
+#### What you get
+- Edit existing text in the same font, size and colour by double-clicking it.
+- Add text, images, ticks, crosses and a drawn signature.
+- Highlight lines and cover mistakes with a white box.
+- Undo and Redo, with the usual Ctrl+Z and Ctrl+Y keys.
+- No account, no watermark and no page limit.
+
+#### Browser editor or desktop program
+- Use the browser editor for quick corrections, forms and signatures. It opens in seconds and nothing is installed.
+- Use desktop software when you must rewrite whole paragraphs, remove text permanently, or edit very large files.
+
+#### How to start
+1. Open the PDF Editor in your browser.
+2. Click Choose a PDF, or drag a file from File Explorer onto the page.
+3. Double-click any text to change it. Use the toolbar for the other tools.
+4. Press Download edited PDF. The new file is saved in your Downloads folder.
+
+#### Privacy
+The PDF is processed by your browser. It is not sent to our servers, so you can use it for forms that contain personal details. Close the tab when you are done and nothing is kept.
+
+#### Related jobs
+To reorder, rotate or delete pages use the PDF Page Organizer. To join files use PDF Merge, and to cut a file apart use PDF Split. All of them run in the browser in the same way.
+
+Q: Do I need to install anything on Windows?
+A: No. Any modern browser such as Chrome, Edge or Firefox is enough.
+
+Q: Is it really free?
+A: Yes. There is no sign-up, no watermark and no page limit.
+
+Q: Does it work on Windows 10 and Windows 11?
+A: Yes, and on Mac, Linux, Android and iPhone browsers too.
+
+### How to Sign a PDF Online for Free on Your Phone or Computer (https://vidnexastudio.com/blog/how-to-sign-a-pdf-online-free-on-phone-or-pc/)
+You do not need to print, sign and scan a form any more. You can put your signature on a PDF in the browser in a few minutes, on a phone or on a computer.
+
+#### Sign by drawing
+1. Open the PDF Editor and choose your PDF.
+2. Press Sign. A drawing area opens.
+3. Draw your signature with a finger, a stylus or the mouse, then confirm it.
+4. Drag the signature to the right place and use the corner square to resize it.
+5. Press Download edited PDF.
+
+#### Sign with a picture of your signature
+If you already have a photo or scan of your signature on white paper, press Add image and choose it. Drag it onto the signature line and resize it. A clear photo with a plain background looks best.
+
+#### Add the date and ticks
+Double-click an empty spot on the page to type the date or your name. Use Tick and Cross for check boxes. If you place something in the wrong spot, press Undo.
+
+#### Is a drawn signature valid?
+A drawn signature is an image of your handwriting. Many offices accept it for ordinary forms, but it is not a certified digital signature. If a bank, court or government office needs a certified signature, ask them which kind they accept.
+
+#### Keep your document private
+The PDF is opened and saved inside your browser and is not uploaded, so contracts and forms stay on your device.
+
+Q: Can I sign a PDF on my phone?
+A: Yes. Open the editor in your phone browser, press Sign and draw with your finger.
+
+Q: Will my signature be uploaded?
+A: No. Everything happens inside your browser.
+
+Q: Does the editor add a watermark?
+A: No.
