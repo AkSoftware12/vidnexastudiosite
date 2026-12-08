@@ -798,6 +798,54 @@
       for (var i2 = a; i2 <= b; i2++) if (out.indexOf(i2 - 1) < 0) out.push(i2 - 1);
     }); return out;
   }
+  /* ---------------- Compress PDF ---------------- */
+  VX.tool("pdf-compressor", {
+    html: '<div id="dz"></div><div id="ui" hidden><p class="gnote" id="info"></p><div class="row"><div><label class="lb">Compression</label><div id="lvl"></div></div></div><p class="gnote" id="lvnote"></p><div class="bar"><button type="button" class="btn" id="go">Compress PDF</button><button type="button" class="btn ghost" id="new">Choose another PDF</button></div><div id="res" class="pi-row" hidden></div></div><p class="msg" id="m" role="status" aria-live="polite"></p>',
+    init: function (r) {
+      var buf = null, pdf = null, name = "pdf", lvl = "balanced", size = 0, url = null;
+      var LV = { strong: { s: 1.0, q: 0.5, t: "Smallest file. Pages are turned into pictures at screen quality." }, balanced: { s: 1.4, q: 0.65, t: "Good for email and forms. Text stays readable." }, light: { s: 2.0, q: 0.8, t: "Sharper pages and a bigger file. Good for printing." } };
+      VX.dropzone($("#dz", r), { accept: "application/pdf", multiple: false, title: "Choose a PDF to compress", hint: "Your file stays on your device", onFiles: function (fs) {
+        name = base(fs[0].name); size = fs[0].size; note(r, "Opening PDF…");
+        readBuf(fs[0]).then(function (b) { buf = b; return openDoc(b); }).then(function (p) { pdf = p; $("#dz", r).hidden = true; $("#ui", r).hidden = false; $("#res", r).hidden = true; $("#info", r).textContent = fs[0].name + " · " + p.numPages + " page" + (p.numPages === 1 ? "" : "s") + " · " + VX.bytes(size); note(r, ""); }).catch(function (e) { note(r, friendly(e), 1); });
+      } });
+      function seg(host, opts, cur, fn) {
+        host.className = "seg"; opts.forEach(function (o) { var b = el("button", "", o[1]); b.type = "button"; b.setAttribute("aria-pressed", String(o[0] === cur)); b.addEventListener("click", function () { Array.prototype.forEach.call(host.children, function (c) { c.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); fn(o[0]); }); host.appendChild(b); });
+      }
+      function setNote() { $("#lvnote", r).textContent = LV[lvl].t + " Text in the new file can no longer be selected or searched."; }
+      seg($("#lvl", r), [["strong", "Strong"], ["balanced", "Balanced"], ["light", "Light"]], "balanced", function (v) { lvl = v; setNote(); }); setNote();
+      $("#new", r).addEventListener("click", function () { $("#ui", r).hidden = true; $("#dz", r).hidden = false; pdf = null; buf = null; if (url) { URL.revokeObjectURL(url); url = null; } note(r, ""); });
+      $("#go", r).addEventListener("click", function () {
+        if (!pdf) return; var cfg = LV[lvl], n = pdf.numPages, btn = $("#go", r); btn.disabled = true; $("#res", r).hidden = true;
+        VX.pdfLib().then(function (L) {
+          return L.PDFDocument.create().then(function (out) {
+            var chain = Promise.resolve();
+            for (var i = 0; i < n; i++) (function (i) {
+              chain = chain.then(function () {
+                note(r, "Compressing page " + (i + 1) + " of " + n + "…");
+                return pdf.getPage(i + 1).then(function (p) {
+                  var v1 = p.getViewport({ scale: 1 }), sc = cfg.s, mp = 16e6; if (v1.width * v1.height * sc * sc > mp) sc = Math.sqrt(mp / (v1.width * v1.height));
+                  var vp = p.getViewport({ scale: sc }), c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height); var x = c.getContext("2d");
+                  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+                  return p.render({ canvasContext: x, viewport: vp }).promise.then(function () { return toBlob(c, "image/jpeg", cfg.q); }).then(readBuf).then(function (jb) {
+                    c.width = c.height = 1; return out.embedJpg(new Uint8Array(jb)).then(function (img) { var pg = out.addPage([v1.width, v1.height]); pg.drawImage(img, { x: 0, y: 0, width: v1.width, height: v1.height }); });
+                  });
+                });
+              });
+            })(i);
+            return chain.then(function () { return out.save(); });
+          });
+        }).then(function (bytes) {
+          var b = new Blob([bytes], { type: "application/pdf" }), res = $("#res", r), saved = size - b.size;
+          if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b);
+          res.hidden = false; res.innerHTML = "";
+          var msg = el("span", "", saved > 0 ? "New size " + VX.bytes(b.size) + " · " + Math.round(saved / size * 100) + "% smaller (was " + VX.bytes(size) + ")" : "New size " + VX.bytes(b.size) + ". Your PDF was already small, so this is not smaller than the original. Try Strong, or keep the original.");
+          var a = el("a", "btn", "Download"); a.href = url; a.download = name + "-compressed.pdf"; res.appendChild(msg); res.appendChild(a);
+          note(r, saved > 0 ? "Done." : "Done, but the file did not get smaller.", saved <= 0 ? 0 : 0, saved > 0); btn.disabled = false;
+        }).catch(function (e) { btn.disabled = false; note(r, "Could not compress this PDF. (" + ((e && e.message) || e) + ")", 1); });
+      });
+    }
+  });
+
   VX.tool("pdf-to-image", {
     html: '<div id="dz"></div><div id="ui" hidden><p class="gnote" id="info"></p><div class="row"><div><label class="lb">Format</label><div id="fmt"></div></div><div><label class="lb">Quality</label><div id="qual"></div></div><div><label class="lb" for="pgs">Pages (leave empty for all)</label><input id="pgs" class="in" type="text" placeholder="e.g. 1-3, 5"></div></div><div class="bar"><button class="btn" id="go" type="button">Convert to images</button><button class="btn ghost" id="new" type="button">Choose another PDF</button></div><div class="pi-out" id="out"></div></div><div class="msg" id="m"></div>',
     init: function (r) {

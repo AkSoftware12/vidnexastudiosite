@@ -1,6 +1,6 @@
 # Vidnexa Studio
 
-> Vidnexa Studio is an independent studio from India that makes Android apps, 50 free online tools and 21 free browser games. Tools run inside the visitor's browser: files and text are not uploaded. No sign-up is needed. Contact: info@vidnexastudio.com
+> Vidnexa Studio is an independent studio from India that makes Android apps, 52 free online tools and 23 free browser games. Tools run inside the visitor's browser: files and text are not uploaded. No sign-up is needed. Contact: info@vidnexastudio.com
 
 ## Apps
 - [Vidnexa Player](https://vidnexastudio.com/apps/vidnexa-player/): A clean video player for your Android phone.
@@ -43,6 +43,8 @@
 - [PDF Page Organizer](https://vidnexastudio.com/tools/pdf-organizer/): The PDF Page Organizer shows every page of a PDF as a thumbnail so you can rotate, delete, reorder and add pages, then download the new PDF.
 - [PDF to Image](https://vidnexastudio.com/tools/pdf-to-image/): The PDF to Image tool turns each page of a PDF into a PNG or JPG picture and lets you download pages one by one or all together as a ZIP.
 - [PDF Page Numbers and Watermark](https://vidnexastudio.com/tools/pdf-page-numbers-watermark/): The PDF Page Numbers and Watermark tool adds page numbers or a text watermark to every page of a PDF, with a live preview of the first page.
+- [Compress PDF](https://vidnexastudio.com/tools/pdf-compressor/): The Compress PDF tool makes a PDF smaller by re-saving each page as an optimised picture, with Strong, Balanced and Light levels. It runs in your browser and nothing is uploaded.
+- [Image Cropper](https://vidnexastudio.com/tools/image-cropper/): The Image Cropper lets you cut a photo to any size or ratio. Drag the crop box, pick a ratio such as 1:1 or 16:9 and download PNG, JPG or WebP.
 ### Developer & utility (https://vidnexastudio.com/tools/category/dev/)
 - [QR Code Generator](https://vidnexastudio.com/tools/qr-code-generator/): The QR Code Generator creates free QR codes for links, text and Wi-Fi details that you can download as an image.
 - [Password Generator](https://vidnexastudio.com/tools/password-generator/): The Password Generator creates strong, random passwords of the length you choose, using letters, numbers and symbols.
@@ -82,6 +84,8 @@
 - [Sliding Puzzle](https://vidnexastudio.com/games/sliding-puzzle/): Numbers or a picture, 3×3 to 5×5.
 - [Sudoku](https://vidnexastudio.com/games/sudoku/): Easy, Medium and Hard puzzles with notes and hints.
 - [Stack Tower](https://vidnexastudio.com/games/stack-tower/): Tap to drop blocks and build the tallest tower.
+- [Connect Four](https://vidnexastudio.com/games/connect-four/): Drop discs and connect four in a row.
+- [Hangman](https://vidnexastudio.com/games/hangman/): Guess the word before the drawing is finished.
 - [Teer Nikalo](https://vidnexastudio.com/games/teer-nikalo/): Three arrow, ant and screw puzzles in one free game.
 - [Parking Ustad](https://vidnexastudio.com/games/parking-ustad/): Slide cars out of a tight parking lot before you run out of hearts.
 - [Bus Bharo](https://vidnexastudio.com/games/bus-bharo/): Clear the car jam and fill each bus with passengers of its colour.

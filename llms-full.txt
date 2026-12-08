@@ -1420,6 +1420,74 @@ A: Browsers require your permission before any site can use the microphone. You 
 Q: Where is my recording saved?
 A: Only on your device when you download it. It is not uploaded.
 
+### Compress PDF (https://vidnexastudio.com/tools/pdf-compressor/)
+The Compress PDF tool makes a PDF smaller by re-saving each page as an optimised picture, with Strong, Balanced and Light levels. It runs in your browser and nothing is uploaded.
+
+Email limits, job portals and government forms often ask for a PDF under 1 MB or 2 MB. This tool shrinks scanned and photo-heavy PDFs a lot, often by more than half. Because pages become pictures, the text can no longer be selected, so keep your original file as well. A PDF that is only text is usually small already and may not shrink.
+
+How to use:
+1. Choose a PDF or drop it on the box.
+2. Pick a compression level: Strong, Balanced or Light.
+3. Press Compress, check the new size and download the smaller PDF.
+
+Tips:
+- Try Balanced first
+- Use Strong for scans and photos
+- Use Light if the text looks soft
+- Keep a copy of the original
+
+Q: Is my PDF uploaded?
+A: No. The PDF is compressed on your own device and never leaves it.
+
+Q: Why is the text not selectable after compressing?
+A: To shrink the file, each page is saved as a compressed picture. This works best for scanned documents and photo-heavy PDFs.
+
+Q: What if the new file is bigger?
+A: A PDF that is mostly text can already be small. In that case keep the original file or try the Strong level.
+
+Q: How much smaller will my PDF get?
+A: Scanned documents and photo PDFs often drop by 50 to 90 percent. Text-only PDFs change very little.
+
+Q: Is it safe for private documents?
+A: Yes. The file is processed on your device only.
+
+Q: Can I compress a large PDF?
+A: Yes, but a very large file may take a minute on a phone. Keep the page open while it works.
+
+### Image Cropper (https://vidnexastudio.com/tools/image-cropper/)
+The Image Cropper lets you cut a photo to any size or ratio. Drag the crop box, pick a ratio such as 1:1 or 16:9 and download PNG, JPG or WebP.
+
+Cropping removes the parts of a picture you do not need. Use 1:1 for profile photos, 16:9 for video thumbnails and banners, 9:16 for stories and 4:3 for slides. The tool works on your device, so the photo is never uploaded.
+
+How to use:
+1. Choose a photo or drop it on the box.
+2. Drag the crop box and its handles, or pick a ratio such as 1:1 or 16:9.
+3. Choose PNG, JPG or WebP and press Download.
+
+Tips:
+- Use 1:1 for profile pictures
+- Use 16:9 for thumbnails
+- Pick PNG to keep full quality
+- Use JPG or WebP for smaller files
+
+Q: Is my photo uploaded?
+A: No. Cropping happens in your browser and the photo stays on your device.
+
+Q: Which ratios can I use?
+A: Free, 1:1, 4:3, 3:4, 16:9, 9:16 and 3:2.
+
+Q: Does cropping reduce quality?
+A: PNG keeps full quality. For JPG and WebP the file is saved at high quality.
+
+Q: Can I crop to an exact ratio?
+A: Yes. Choose a ratio and the crop box keeps that shape while you drag it.
+
+Q: Which format should I save?
+A: PNG for sharp graphics, JPG for photos, WebP for the smallest size.
+
+Q: Is there a size limit?
+A: Only your device memory. Very large photos may be slower on old phones.
+
 ## Games
 
 ### Bead Snake 3D (https://vidnexastudio.com/games/bead-snake/)
@@ -1655,6 +1723,36 @@ A: There is no end. Build as high as you can and beat your best height.
 
 Q: Does it work on a phone?
 A: Yes. Tap anywhere on the game. On a computer you can click or press Space.
+
+### Connect Four (https://vidnexastudio.com/games/connect-four/)
+Connect Four is a two-player strategy game on a seven-column board. You drop a disc into a column and it falls to the lowest empty space. The first player to line up four discs in a row, column or diagonal wins. Play the computer on Easy, Medium or Hard, or choose 2 players and pass the screen to a friend. Hard looks several moves ahead, so plan your own lines and block the computer.
+
+Q: How do I win?
+A: Connect four of your discs in a straight line: across, up and down, or diagonally.
+
+Q: What happens if the board fills up?
+A: The game is a draw.
+
+Q: Can I play with a friend?
+A: Yes. Choose 2 players and take turns on the same screen.
+
+Q: Can I use the keyboard?
+A: Yes. Press 1 to 7 to drop a disc in that column.
+
+### Hangman (https://vidnexastudio.com/games/hangman/)
+Hangman is a word-guessing game. A hidden word is shown as blank spaces and you guess one letter at a time. Right letters fill in the blanks, wrong letters add a part to the drawing, and seven wrong guesses end the round. Choose from animals, food, countries, cricket and everyday things. Use the hint once per word and try to build a long streak. Your best streak is saved in your browser.
+
+Q: How many wrong guesses do I get?
+A: Seven. After the seventh the drawing is finished and the word is shown.
+
+Q: What does the hint do?
+A: It reveals one missing letter. You get one hint per word.
+
+Q: Can I type letters?
+A: Yes. Use your keyboard or tap the letters on screen.
+
+Q: Are the words always new?
+A: Words are picked at random from the list and repeats are avoided until the list is used.
 
 ### Teer Nikalo (https://vidnexastudio.com/games/teer-nikalo/)
 Teer Nikalo is a free puzzle game with three puzzles in one: Arrows, Ants and Screws. In the arrow puzzle every arrow leaves in the direction its tip points, and it only gets out if the path to the board edge is clear; otherwise it collides and you lose a heart. Clear the board before time runs out.
