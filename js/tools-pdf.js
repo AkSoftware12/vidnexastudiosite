@@ -24,12 +24,25 @@
     document.head.appendChild(c);
   })();
 
+  /* Start fetching the PDF engine (pdf.js, its worker and pdf-lib) the moment the page opens, so it is ready when a file is chosen. */
+  (function warm() {
+    try {
+      var b = document.documentElement.getAttribute("data-root") || "/", u = function (x) { return new URL(b + x, document.baseURI).href; };
+      var go = function () {
+        try { VX.pdfJs().catch(function () {}); } catch (e) {}
+        try { fetch(u("js/vendor/pdfjs/pdf.worker.min.js")).catch(function () {}); } catch (e) {}
+        try { VX.pdfLib && VX.pdfLib().catch(function () {}); } catch (e) {}
+      };
+      if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300);
+    } catch (e) {}
+  })();
+
   function note(r, msg, err, good) { var m = $("#m", r); if (!m) return; m.textContent = msg; m.className = "msg" + (err ? " err" : good ? " good" : ""); }
   function readBuf(f) { return f.arrayBuffer ? f.arrayBuffer() : new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = rej; fr.readAsArrayBuffer(f); }); }
   function base(n) { return n.replace(/\.[^.]+$/, ""); }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function hexRgb(h, L) { var n = parseInt(h.replace("#", ""), 16); return L.rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); }
-  function openDoc(buf) { return VX.pdfJs().then(function (js) { return js.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise; }); }
+  function openDoc(buf, onProgress) { return VX.pdfJs().then(function (js) { if (onProgress) onProgress(); return js.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise; }); }
   function friendly(e) {
     var m = String((e && e.message) || e);
     if (/password/i.test(m) || (e && e.name === "PasswordException")) return "This PDF is password protected. Remove the password first, then try again.";
@@ -306,17 +319,28 @@
 
       VX.dropzone($("#dz", r), { accept: "application/pdf", multiple: false, title: "Choose a PDF to edit", hint: "Your file stays on your device", onFiles: function (fs) { load(fs[0]); } });
 
+      function pageInfo(i) {
+        if (st.pages[i]) return Promise.resolve(st.pages[i]);
+        return st.pdf.getPage(i + 1).then(function (p) { var vp = p.getViewport({ scale: 1 }); return (st.pages[i] = { view: p.view, rot: p.rotate || 0, w: vp.width, h: vp.height }); });
+      }
       function load(f) {
-        note(r, "Opening PDF…");
-        readBuf(f).then(function (buf) { st.bytes = buf; return openDoc(buf); }).then(function (pdf) {
-          st.pdf = pdf; st.name = base(f.name); st.cur = 0; st.objs = []; st.lines = []; st.sel = null; st.pages = [];
+        var t0 = Date.now(), slow = setTimeout(function () { note(r, "Still opening. A large file can take a little longer…"); }, 4000);
+        note(r, "Reading your file…");
+        readBuf(f).then(function (buf) { st.bytes = buf; return openDoc(buf, function () { note(r, "Starting the PDF reader…"); }); }).then(function (pdf) {
+          st.pdf = pdf; st.name = base(f.name); st.cur = 0; st.objs = []; st.lines = []; st.sel = null; st.pages = new Array(pdf.numPages); st.gen = (st.gen || 0) + 1;
           for (var i = 0; i < pdf.numPages; i++) st.objs.push([]);
-          return Promise.all(Array.apply(null, Array(pdf.numPages)).map(function (_, i) { return pdf.getPage(i + 1).then(function (p) { var vp = p.getViewport({ scale: 1 }); st.pages[i] = { view: p.view, rot: p.rotate || 0, w: vp.width, h: vp.height }; }); }));
-        }).then(function () { $("#dz", r).hidden = true; $("#ed", r).hidden = false; note(r, ""); H = { stack: [], i: -1 }; imgStore = {}; commit(); showPage(0); }).catch(function (e) { note(r, friendly(e), 1); });
+          var gen = st.gen;
+          return pageInfo(0).then(function () {
+            /* measure the other pages quietly in the background; the page being shown never waits for them */
+            var chain = Promise.resolve();
+            for (var k = 1; k < pdf.numPages; k++) (function (k) { chain = chain.then(function () { if (st.gen !== gen) return; return pageInfo(k); }).catch(function () {}); })(k);
+          });
+        }).then(function () { clearTimeout(slow); $("#dz", r).hidden = true; $("#ed", r).hidden = false; note(r, ""); H = { stack: [], i: -1 }; imgStore = {}; commit(); showPage(0); }).catch(function (e) { clearTimeout(slow); note(r, friendly(e), 1); });
       }
 
       function fitWidth() { return Math.max(240, Math.min(wrap.clientWidth - 2, 860)); }
       function showPage(i) {
+        if (!st.pages[i]) { pageInfo(i).then(function () { if (st.cur === i || true) showPage(i); }).catch(function () {}); return; }
         st.cur = i; st.sel = null; var pg = st.pages[i];
         $("#pg", r).textContent = "Page " + (i + 1) + " of " + st.pages.length;
         $("#pv", r).disabled = i === 0; $("#nx", r).disabled = i === st.pages.length - 1;
@@ -446,9 +470,9 @@
       function esc(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
       function say(msg, err) { var n = $("#cmdlog", r); n.textContent = msg; n.className = "gnote" + (err ? " err" : ""); }
       function replaceText(a, b, all) {
-        var idx = all ? st.pages.map(function (_, i) { return i; }) : [st.cur], changed = [], made = [], pagesHit = 0, places = 0, chain = Promise.resolve();
+        var idx = all ? Array.apply(null, Array(st.pages.length)).map(function (_, i) { return i; }) : [st.cur], changed = [], made = [], pagesHit = 0, places = 0, chain = Promise.resolve();
         idx.forEach(function (pi) {
-          chain = chain.then(function () { return st.pdf.getPage(pi + 1); }).then(function (p) {
+          chain = chain.then(function () { return pageInfo(pi); }).then(function () { return st.pdf.getPage(pi + 1); }).then(function (p) {
             return getLines(pi, p).then(function () {
               var todo = [];
               st.lines[pi].forEach(function (ln) {
@@ -654,7 +678,7 @@
         var total = st.objs.reduce(function (n, a) { return n + a.length; }, 0);
         if (!total) { note(r, "Change some text or add text, an image or a box first.", 1); return; }
         note(r, "Building your PDF…");
-        VX.pdfLib().then(function (L) {
+        Promise.all(Array.apply(null, Array(st.pages.length)).map(function (_, i) { return pageInfo(i); })).then(function () { return VX.pdfLib(); }).then(function (L) {
           return L.PDFDocument.load(st.bytes.slice(0)).then(function (doc) {
             return doc.embedFont(L.StandardFonts.Helvetica).then(function (font) {
               var pages = doc.getPages(), bad = 0, chain = Promise.resolve(), cache = {}, same = 0, close = 0, mix = 0;
