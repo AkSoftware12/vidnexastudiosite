@@ -1,146 +1,72 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Papervo — Privacy Policy</title>
-<meta name="description" content="Privacy policy for Papervo, the expiry and bill reminder app.">
+<title>Papervo – Privacy Policy</title>
 <style>
-  :root {
-    --bg: #f7f7f5; --card: #ffffff; --text: #1d1f23; --muted: #5d636e;
-    --accent: #6C4BF4; --border: #e3e4e8; --note-bg: #fff6e0; --note-border: #e8c46a;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #121417; --card: #1b1e23; --text: #e8eaed; --muted: #a2a8b3;
-      --accent: #B9A6FF; --border: #2c3038; --note-bg: #2e2716; --note-border: #8a7232;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
-  }
-  main {
-    max-width: 760px; margin: 0 auto; padding: 32px 16px 48px;
-  }
-  header { margin-bottom: 24px; }
-  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 6px; }
-  .meta { color: var(--muted); font-size: 0.95rem; margin: 0; }
-  section {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 18px 20px; margin: 0 0 14px;
-  }
-  h2 { font-size: 1.15rem; margin: 0 0 8px; }
-  p { margin: 0 0 10px; }
-  p:last-child, ul:last-child { margin-bottom: 0; }
-  ul { margin: 0 0 10px; padding-left: 1.25rem; }
-  li { margin: 4px 0; }
-  a { color: var(--accent); }
-  .placeholder {
-    background: var(--note-bg); border: 1px dashed var(--note-border);
-    border-radius: 6px; padding: 0 4px;
-  }
-  footer { color: var(--muted); font-size: 0.9rem; text-align: center; margin-top: 24px; }
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:780px;margin:0 auto;padding:32px 20px;line-height:1.65;color:#1f2937}
+  h1{font-size:28px;margin-bottom:4px} h2{font-size:20px;margin-top:32px;border-bottom:1px solid #e5e7eb;padding-bottom:6px}
+  .muted{color:#6b7280;font-size:14px} code{background:#f3f4f6;padding:1px 5px;border-radius:4px}
+  ul{padding-left:22px} a{color:#4f46e5}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Papervo — Privacy Policy</h1>
-    <p class="meta">App: Papervo</p>
-    <p class="meta">Effective date: 11 December 2026</p>
-  </header>
+<h1>Papervo: Expiry &amp; Bill Tracker – Privacy Policy</h1>
+<p class="muted">Last updated: 19 December 2026 · App package: <code>com.vidjos.papervo</code> · Developer: Vidnexa Studio</p>
 
-  <section id="overview">
-    <h2>1. Overview</h2>
-    <p>Papervo helps you keep documents, bills and renewals in one place and reminds you before something expires or is due. Papervo is built to work without an account: there is no sign-up and no login.</p>
-    <p>In short: the documents, photos, notes and reminders you add stay on your phone, and in your own Google Drive only if you turn on Google Drive backup. We do not run a server for Papervo and do not receive your documents or personal content.</p>
-    <p>Papervo has no ads and no in-app purchases. The app uses the internet only for the optional Google Drive backup that you turn on yourself, and for Google Play features (update and rating prompts). This policy explains these points in detail.</p>
-  </section>
+<p>Papervo helps you store documents and get reminders before they expire or fall due. This policy explains what data the app handles, where it goes, and the choices you have.</p>
 
-  <section id="on-device">
-    <h2>2. Data stored on your device</h2>
-    <p>Everything you enter or add in Papervo is stored in the app's private storage on your device, including:</p>
-    <ul>
-      <li>scanned documents, photos and PDFs you add;</li>
-      <li>details such as titles, categories, expiry or due dates, amounts, issuers and reminder settings;</li>
-      <li>notes and secret notes;</li>
-      <li>family profiles and their photos, and vehicle details you enter.</li>
-    </ul>
-    <p><strong>Text reading (OCR)</strong> that fills in dates, amounts and issuers runs entirely on your device. Your documents are not uploaded for processing.</p>
-    <p>We (the Papervo team) have no access to this data. We cannot see it, recover it or delete it for you, because it never reaches us.</p>
-  </section>
+<h2>1. Your documents stay on your phone</h2>
+<p>Everything you add to Papervo – documents, photos, scans, PDFs, notes, dates, amounts and the extra details you type (for example vehicle number, policy number or meter number) – is stored only on your device. We, the developer, do not run any server that receives your documents, and we cannot see them.</p>
+<p>Text recognition when you scan a document (Google ML Kit) runs on your device; the images are not uploaded for this.</p>
 
-  <section id="permissions">
-    <h2>3. Permissions</h2>
-    <ul>
-      <li><strong>Camera</strong> — used to scan documents through the Google ML Kit document scanner, which processes images on your device. The camera is used only when you start a scan or a barcode scan.</li>
-      <li><strong>Notifications</strong> — used to show your reminders before something expires or is due.</li>
-      <li><strong>Biometrics (fingerprint / face) and device PIN</strong> — used for the optional app lock and to open secret notes. Authentication is handled by Android. Papervo only receives a success or failure result; it never sees or stores your fingerprint or face data.</li>
-      <li><strong>Files and storage</strong> — Papervo does not ask for broad access to your storage. When you add a photo or PDF, you pick it yourself through the Android system file picker, and Papervo can access only what you select.</li>
-      <li><strong>Internet</strong> — used only for the optional Google Drive backup and Google Play update and rating prompts (see below).</li>
-    </ul>
-  </section>
+<h2>2. Optional Google Drive backup</h2>
+<p>If you turn on Google Drive backup, Papervo copies its database and attached files to the hidden <em>app data</em> folder of <strong>your own</strong> Google Drive, using the <code>drive.appdata</code> permission. Only Papervo can read that folder; it cannot see any of your other Drive files. Papervo also reads the email address of the Google account you choose, only to show you which account the backup goes to. We never receive a copy. You can turn backup off at any time in Settings, and you can delete the backup from Google Drive (Drive → Settings → Manage apps → Papervo → Delete hidden app data).</p>
 
-  <section id="backups">
-    <h2>4. Backups</h2>
-    <p>Papervo backs up your data only to your own Google Drive, and only if you turn this on (see section 5). Nothing is backed up anywhere unless you choose to.</p>
-    <p>When you first open Papervo, it offers to set up Google Drive backup. You can skip this and turn it on later in Settings &rsaquo; Backup &amp; restore.</p>
-  </section>
+<h2>3. Advertising (Google AdMob)</h2>
+<p>The free version of Papervo shows ads provided by Google AdMob. To show and measure ads, the Google Mobile Ads SDK may collect and process:</p>
+<ul>
+  <li>Device identifiers such as the Android Advertising ID and app set ID</li>
+  <li>Approximate location derived from your IP address</li>
+  <li>Interactions with ads and the app (for example ad views and taps)</li>
+  <li>Diagnostic information such as crash logs and performance data</li>
+</ul>
+<p>This data is used for advertising, analytics and fraud prevention, and is shared with Google as the ad provider. It never includes your documents or their contents. Google's use of this data is described in <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites or apps that use its services</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+<p><strong>Your choices:</strong> where required by law (for example in the EEA, UK and Switzerland) Papervo asks for your consent through Google's consent form before personalised ads are shown, and you can change your choice any time in Settings → Ads privacy → Privacy options. On any Android device you can reset or delete your Advertising ID in Android Settings → Google → Ads.</p>
+<p>Ads are never shown to users who have Papervo Premium.</p>
 
-  <section id="drive">
-    <h2>5. Google Drive backup (optional)</h2>
-    <p>If you turn on Google Drive backup, Papervo asks for your permission through Google to use only its own hidden app folder in <strong>your</strong> Google Drive (the "drive.appdata" permission). Papervo cannot see or change any other file in your Drive.</p>
-    <p>To set it up, you choose a Google account from the accounts on your phone. Papervo saves the email address of that account <strong>only on your phone</strong>, so it can show you which account your backup goes to. It is never sent to us.</p>
-    <p>A backup copy of your Papervo data (documents, photos, PDFs, notes, profiles and reminders) is uploaded to that hidden folder so that you can restore it on a new or reset phone. You choose how often this happens: daily, weekly, monthly, or only when you tap "Back up now", and whether it may use mobile data or Wi-Fi only. Only the newest backup is kept; older ones are deleted. The copy goes directly from your phone to your Google account; we do not run a server and never receive it. Google stores it under the <a href="https://policies.google.com/privacy" rel="noopener">Google Privacy Policy</a>.</p>
-    <p>You can turn Drive backup off at any time in Papervo, and delete the backup from Google Drive (Settings &rsaquo; Manage apps &rsaquo; Papervo &rsaquo; Delete hidden app data).</p>
-  </section>
+<h2>4. Purchases and subscriptions (Google Play)</h2>
+<p>Papervo Premium (monthly, yearly or lifetime) is sold through Google Play Billing. Payments are handled entirely by Google; we never see your card or payment details. The app only receives a confirmation from Google Play that you own Premium, which it keeps on your device to turn ads off. Subscriptions renew automatically until cancelled; you can manage or cancel them in Google Play → Payments &amp; subscriptions. Google's handling of payment data is covered by the <a href="https://payments.google.com/payments/apis-secure/get_legal_document?ldo=0&amp;ldt=privacynotice">Google Payments Privacy Notice</a>.</p>
 
-  <section id="play">
-    <h2>6. Google Play updates and ratings</h2>
-    <p>Papervo uses Google Play's in-app update and in-app review features. Google Play may tell the app that a newer version is available, and may show Google's own rating window. These are provided by Google Play under Google's policies; we do not receive any personal information from them. There are no ads and no purchases in Papervo.</p>
-  </section>
+<h2>5. Reminders and permissions</h2>
+<ul>
+  <li><strong>Notifications</strong> – to remind you before a document expires or a bill is due. Reminders are created on your device.</li>
+  <li><strong>Camera</strong> – only when you choose to scan or photograph a document.</li>
+  <li><strong>Internet</strong> – for the optional Google Drive backup, ads, Google Play purchases, and app updates/reviews.</li>
+  <li><strong>Biometric / screen lock</strong> – only if you turn on App Lock; fingerprints never leave your device.</li>
+</ul>
 
-  <section id="auto-backup">
-    <h2>7. Android Auto Backup</h2>
-    <p>Depending on your Android settings, Android's built-in Auto Backup may save a copy of app data to your Google account. This is a feature of Android and Google, controlled by you in your device settings (Settings &rsaquo; Google / System &rsaquo; Backup). We have no access to these backups.</p>
-  </section>
+<h2>6. What we do not do</h2>
+<ul>
+  <li>We do not sell your personal data.</li>
+  <li>We do not require you to create an account.</li>
+  <li>We do not upload your documents to our own servers.</li>
+</ul>
 
-  <section id="children">
-    <h2>8. Children</h2>
-    <p>Papervo is not directed to children under 13, and we do not knowingly collect personal information from children. Parents can store family members' documents in family profiles; this information stays on the parent's device.</p>
-  </section>
+<h2>7. Security</h2>
+<p>Data sent over the internet (Drive backup, ads, purchases) is encrypted in transit using HTTPS. Documents on your phone are protected by Android's app sandbox, and you can add App Lock for extra protection.</p>
 
-  <section id="rights">
-    <h2>9. Your rights and deleting data</h2>
-    <p>Because your content is stored on your device and not by us, you are in direct control of it at all times:</p>
-    <ul>
-      <li><strong>Access and correction</strong> — view and edit everything inside the app.</li>
-      <li><strong>Deletion</strong> — use <em>Delete all data</em> in Papervo's Settings, or uninstall the app. A Google Drive backup stays in your Google account until you delete it (Google Drive &rsaquo; Settings &rsaquo; Manage apps &rsaquo; Papervo &rsaquo; Delete hidden app data).</li>
-      <li><strong>Portability</strong> — back up to Google Drive and restore on another phone, or share documents from the app.</li>
-    </ul>
-    <p>If you are in the European Union/EEA, you have rights under the General Data Protection Regulation (GDPR), including access, rectification, erasure and objection. If you are in India, you have rights under the Digital Personal Data Protection Act, 2023 (DPDP Act), including access, correction and erasure. For data stored in your Google Drive, you can also exercise your rights with Google. For any question about your rights, contact us using the details below.</p>
-  </section>
+<h2>8. Deleting your data</h2>
+<p>Uninstalling Papervo deletes all data stored by the app on your device. Settings also has an option to erase everything (useful before selling your phone). To delete your Drive backup, see section 2. Advertising data held by Google can be managed through your Google account and Android ad settings.</p>
 
-  <section id="security">
-    <h2>10. Security</h2>
-    <p>Your data is kept in the app's private storage, which other apps cannot read. You can add an app lock with fingerprint, face or PIN, and keep sensitive information in secret notes. Google Drive backups are sent over an encrypted connection (HTTPS) and stored by Google. Please also protect your phone with a screen lock. No method of storage is completely secure, but keeping your data on your own device means it is not held on any server of ours.</p>
-  </section>
+<h2>9. Children</h2>
+<p>Papervo is not directed at children under 13 and is intended for adults managing their own documents.</p>
 
-  <section id="changes">
-    <h2>11. Changes to this policy</h2>
-    <p>We may update this policy, for example when we add new features. The updated version will be published at <a href="https://vidnexastudio.com/apps/papervo/privacy-policy/">https://vidnexastudio.com/apps/papervo/privacy-policy/</a> with a new effective date. If a change is significant, we may also let you know in the app.</p>
-  </section>
+<h2>10. Changes</h2>
+<p>We may update this policy when the app changes. The date at the top shows the latest version.</p>
 
-  <section id="contact">
-    <h2>12. Contact</h2>
-    <p>Papervo team<br>
-    Website: <a href="https://vidnexastudio.com">https://vidnexastudio.com</a><br>
-    Email: <a href="mailto:info@vidnexastudio.com">info@vidnexastudio.com</a></p>
-  </section>
-
-  <footer>&copy; Papervo — Privacy Policy</footer>
-</main>
+<h2>11. Contact</h2>
+<p>Questions or requests: <a href="mailto:info@vidnexastudio.com">info@vidnexastudio.com</a> · Website: <a href="https://vidnexastudio.com/">vidnexastudio.com</a></p>
 </body>
 </html>
