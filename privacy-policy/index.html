@@ -2,6 +2,18 @@
 <html lang="en" data-root="../">
 <head>
 <meta charset="utf-8">
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-468CMEW1M4"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());
+(function(){var s=location.pathname.split('/').filter(Boolean)[0]||'home';
+gtag('config','G-468CMEW1M4',{content_group:s});
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href*="play.google.com"]'):null;if(!a)return;
+var u;try{u=new URL(a.href);}catch(x){return;}
+gtag('event','play_store_click',{app_id:u.searchParams.get('id')||'',campaign:u.searchParams.get('utm_campaign')||'',link_text:(a.textContent||'').trim().slice(0,80),page_section:s,transport_type:'beacon'});},true);})();
+</script>
+<!-- End Google Analytics -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy Policy | Vidnexa Studio</title>
 <meta name="description" content="Privacy policy for vidnexastudio.com: how the site, tools, games and ads handle your information.">
@@ -26,7 +38,7 @@
 <main id="main">
 <section class="pagehead"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span><span aria-current="page" style="margin:0;opacity:1">Privacy Policy</span></nav><h1>Privacy Policy</h1><p class="lead">Last updated: 4 November 2026</p></div></section><div class="wrap"><div class="prose"><p>This policy covers the website <strong>vidnexastudio.com</strong> (“the site”). Privacy policies for our apps are on each app page: <a href="../apps/vidnexa-player/privacy-policy/">Vidnexa Player</a> and <a href="../apps/vidnexa-hd-video-downloader/privacy-policy/">HD Video Downloader</a>.</p>
 <h2>Your files and text stay with you</h2><p>The tools on this site work inside your browser. Text you type and files you choose (images, PDFs and so on) are processed on your device and are <strong>not uploaded</strong> to our servers.</p>
-<h2>Information we and our partners may collect</h2><ul><li><strong>Usage data</strong> such as pages visited, device type, browser and approximate location, collected through standard server logs and analytics.</li><li><strong>Cookies and similar technologies</strong> used by our advertising partners.</li><li><strong>Scores</strong> in games are stored only in your own browser (local storage). They can be cleared in your browser settings.</li><li><strong>Emails</strong> you send us are used only to reply to you.</li></ul>
+<h2>Information we and our partners may collect</h2><ul><li><strong>Usage data</strong> such as pages visited, device type, browser and approximate location, collected through standard server logs and Google Analytics (GA4), which uses cookies to measure how the site is used, including clicks on links to our apps on Google Play. You can block this with your browser settings or the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics opt-out add-on</a>.</li><li><strong>Cookies and similar technologies</strong> used by our advertising partners.</li><li><strong>Scores</strong> in games are stored only in your own browser (local storage). They can be cleared in your browser settings.</li><li><strong>Emails</strong> you send us are used only to reply to you.</li></ul>
 <h2>Advertising</h2><p>The site may show ads from Google AdSense or other ad partners. Third-party vendors, including Google, use cookies to serve ads based on your visits to this and other websites. You can opt out of personalised advertising at <a href="https://adssettings.google.com" rel="noopener">Google Ads Settings</a>. Where required by law, you will be asked for consent before personalised ads are shown.</p>
 <h2>Sharing</h2><p>We do not sell your personal information. Data may be handled by service providers that host the site, measure traffic or serve ads.</p>
 <h2>Children</h2><p>The site is not directed to children under 13 and we do not knowingly collect their personal information.</p>

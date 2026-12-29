@@ -2,6 +2,18 @@
 <html lang="en" data-root="../../../">
 <head>
 <meta charset="utf-8">
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-468CMEW1M4"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());
+(function(){var s=location.pathname.split('/').filter(Boolean)[0]||'home';
+gtag('config','G-468CMEW1M4',{content_group:s});
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href*="play.google.com"]'):null;if(!a)return;
+var u;try{u=new URL(a.href);}catch(x){return;}
+gtag('event','play_store_click',{app_id:u.searchParams.get('id')||'',campaign:u.searchParams.get('utm_campaign')||'',link_text:(a.textContent||'').trim().slice(0,80),page_section:s,transport_type:'beacon'});},true);})();
+</script>
+<!-- End Google Analytics -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vidnexa: HD Video Downloader Privacy Policy | Vidnexa Studio</title>
 <meta name="description" content="Privacy policy for Vidnexa: HD Video Downloader by Vidnexa Studio: what data the app handles and your choices.">
