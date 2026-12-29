@@ -5,7 +5,7 @@
 ## Apps
 - [Vidnexa Player](https://vidnexastudio.com/apps/vidnexa-player/): A clean video player for your Android phone.
 - [Vidnexa: HD Video Downloader](https://vidnexastudio.com/apps/vidnexa-hd-video-downloader/): Save videos in HD to your phone.
-- [Papervo](https://vidnexastudio.com/apps/papervo/): Our next app. Coming soon.
+- [Papervo: Expiry & Bill Tracker](https://vidnexastudio.com/apps/papervo/): Never miss a renewal. Scan IDs, bills and warranties. Offline and private.
 
 ## Free online tools
 ### Text tools (https://vidnexastudio.com/tools/category/text/)
@@ -107,7 +107,7 @@
 - [How QR Codes Work and How to Make One for Free](https://vidnexastudio.com/blog/how-qr-codes-work-and-how-to-make-one/): Learn what a QR code stores, how phones read it, how to create QR codes for links and Wi-Fi, and tips for printing codes that scan every time.
 - [How to Create a Strong Password (and How a Generator Helps)](https://vidnexastudio.com/blog/how-to-create-a-strong-password/): Learn what makes a password strong, why length matters most, and how to use a password generator and a password manager safely.
 - [What Is JSON? How to Format It and Fix Common Errors](https://vidnexastudio.com/blog/what-is-json-and-how-to-fix-json-errors/): A beginner-friendly guide to JSON, with examples, the most common syntax errors and how to use a JSON formatter to fix them quickly.
-- [Base64 and URL Encoding Explained With Simple Examples](https://vidnexastudio.com/blog/base64-and-url-encoding-explained/): What Base64 and percent-encoding are, why they exist, when to use them and how to encode or decode text and images safely.
+- [Base64 and URL Encoding Explained With Simple Examples](https://vidnexastudio.com/blog/base64-and-url-encoding-explained/): What Base64, URL-safe Base64 and percent-encoding are, why they exist, when to use each and how to encode or decode text and images safely.
 - [Unix Timestamps and UUIDs Explained for Beginners](https://vidnexastudio.com/blog/how-unix-timestamps-and-uuids-work/): What a Unix timestamp is, how it converts to a date, what a UUID is and when developers use them, with free converters.
 - [How to Compress, Trim and Change Video Speed in Your Browser](https://vidnexastudio.com/blog/how-to-compress-trim-and-speed-up-videos-in-browser/): Learn how to make a video smaller, cut unwanted parts and create slow-motion or fast-forward clips without installing an app or uploading the file.
 - [How to Make a GIF, Extract Audio and Save Frames From a Video](https://vidnexastudio.com/blog/how-to-make-gif-extract-audio-and-save-video-frames/): Three useful tricks for video files: turn a moment into a GIF, pull the sound out as audio and save any frame as an image, all free in your browser.
