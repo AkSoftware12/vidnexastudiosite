@@ -37,6 +37,9 @@
     } catch (e) {}
   })();
 
+  /* grab ring around a selected text box: drag the edge with the mouse or a finger to move it */
+  (function () { try { var st = document.createElement("style"); st.textContent = ".pe-grab{position:absolute;left:-10px;top:-10px;right:-10px;bottom:-10px;cursor:move;touch-action:none;z-index:0}.pe-obj .pe-ta{position:relative;z-index:1}.pe-obj.sel .pe-ta{cursor:text}"; document.head.appendChild(st); } catch (e) {} })();
+
   function note(r, msg, err, good) { var m = $("#m", r); if (!m) return; m.textContent = msg; m.className = "msg" + (err ? " err" : good ? " good" : ""); }
   function readBuf(f) { return f.arrayBuffer ? f.arrayBuffer() : new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = rej; fr.readAsArrayBuffer(f); }); }
   function base(n) { return n.replace(/\.[^.]+$/, ""); }
@@ -244,8 +247,8 @@
 
   /* cover the old text, then write the new text. Letters the PDF's own font has are written with it. A letter the font does not have (a new digit, say) gets a matching bold/italic look-alike, only for that letter, at the same size and baseline. */
   function drawRetext(doc, L, pg, pi, box, rot, o, cache) {
-    var B = toUser(box, rot, o.x - 0.5, o.y + o.h);
-    pg.drawRectangle({ x: B.x, y: B.y, width: o.w + 1, height: o.h, rotate: L.degrees(rot), color: hexRgb(o.bg, L), borderWidth: 0 });
+    if (!o.nocover) { var moved = o.cx != null && (o.cx !== o.x || o.cy !== o.y), B = toUser(box, rot, (moved ? o.cx : o.x) - 0.5, (moved ? o.cy : o.y) + o.h);
+      pg.drawRectangle({ x: B.x, y: B.y, width: (moved ? o.cw : o.w) + 1, height: o.h, rotate: L.degrees(rot), color: hexRgb(o.bg, L), borderWidth: 0 }); }
     if (!o.text.trim()) return Promise.resolve({ bad: 0, how: "pdf" });
     var P = toUser(box, rot, o.x, o.base), col = hexRgb(o.color, L), key = "pdf:" + pi + ":" + o.pdfName;
     if (!(key in cache)) cache[key] = o.pdfName ? findPdfFace(doc, L, pg, o.pdfName) : null;
@@ -354,13 +357,13 @@
       /* ---- objects ---- */
       function textSize(o) {
         if (o.t === "retext") { measure.font = o.size + "px " + o.fam; o.w = Math.max(o.cw, measure.measureText(o.text || " ").width + 2); return; }
-        measure.font = o.size + "px " + FONT; var lines = o.text.split("\n"), w = 0;
+        measure.font = o.size + "px " + (o.fam || FONT); var lines = o.text.split("\n"), w = 0;
         lines.forEach(function (l) { w = Math.max(w, measure.measureText(l || " ").width); });
         o.w = Math.max(w + 4, o.size); o.h = lines.length * o.size * 1.2;
       }
       function place(o, dom) {
         var s = st.s; dom.style.left = o.x * s + "px"; dom.style.top = o.y * s + "px"; dom.style.width = o.w * s + "px"; dom.style.height = o.h * s + "px";
-        if (o.t === "text") { dom.style.fontSize = o.size * s + "px"; dom.style.lineHeight = "1.2"; dom.style.color = o.color; }
+        if (o.t === "text") { dom.style.fontSize = o.size * s + "px"; dom.style.lineHeight = "1.2"; dom.style.color = o.color; if (o.fam) { dom.style.fontFamily = o.fam; var tt = dom.querySelector("textarea"); if (tt) tt.style.fontFamily = o.fam; } }
         if (o.t === "retext") { var rt = dom.querySelector("textarea"); if (rt) { rt.style.fontSize = o.size * s + "px"; rt.style.lineHeight = o.h * s + "px"; rt.style.color = o.color; rt.style.fontFamily = o.fam; } }
       }
       function paint() {
@@ -389,9 +392,11 @@
           place(o, box);
           box.addEventListener("pointerdown", function (e) { if (e.target.closest(".pe-h")) return; select(o, true); });
           if (st.sel === o) {
-            if (o.t !== "retext") { var mv = el("span", "pe-h pe-mv", "✥"); mv.title = "Drag to move"; box.appendChild(mv); drag(mv, o, box, "move"); }
+            var mv = el("span", "pe-h pe-mv", "✥"); mv.title = "Drag to move"; box.appendChild(mv); drag(mv, o, box, "move");
+            if (o.t === "text" || o.t === "retext") { var gr = el("span", "pe-grab"); gr.title = "Drag the edge to move"; box.insertBefore(gr, box.firstChild); drag(gr, o, box, "move"); }
             if (o.t !== "text" && o.t !== "retext") { var rs = el("span", "pe-h pe-rs"); rs.title = "Drag to resize"; box.appendChild(rs); drag(rs, o, box, "size"); }
           }
+          if (o.t === "retext" && (o.x !== o.cx || o.y !== o.cy)) { box.style.background = "transparent"; var cvd = el("div", "pe-cover"); cvd.style.cssText = "position:absolute;pointer-events:none;background:" + o.bg + ";left:" + (o.cx - 0.5) * st.s + "px;top:" + o.cy * st.s + "px;width:" + (o.cw + 1) * st.s + "px;height:" + o.h * st.s + "px"; ly.appendChild(cvd); }
           ly.appendChild(box); o.dom = box;
         });
         paintHot();
@@ -460,7 +465,7 @@
       }
       function makeRetext(ln, canvas, pageW, text) {
         var g = lineGeom(ln), col = sampleColors(g, canvas, pageW), fo = ln.fo;
-        var o = { t: "retext", lineId: ln.id, text: text == null ? ln.str : text, orig: ln.str, x: g.x, y: g.y, cw: g.w, w: g.w, h: g.h, base: ln.base, size: ln.size, color: col.fg, bg: col.bg,
+        var o = { t: "retext", lineId: ln.id, text: text == null ? ln.str : text, orig: ln.str, x: g.x, y: g.y, cx: g.x, cy: g.y, cw: g.w, w: g.w, h: g.h, base: ln.base, size: ln.size, color: col.fg, bg: col.bg,
           fam: '"' + ln.fn + '", "' + lookFace(pickLook(fo && fo.name, fo)) + '", ' + (ln.sty.fontFamily || "sans-serif"), pdfName: fo && fo.name, look: pickLook(fo && fo.name, fo) };
         textSize(o); return o;
       }
@@ -525,16 +530,35 @@
       function drag(h, o, box, mode) {
         h.addEventListener("pointerdown", function (e) {
           e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId);
-          var sx = e.clientX, sy = e.clientY, ox = o.x, oy = o.y, ow = o.w, oh = o.h, ar = ow / oh;
+          var sx = e.clientX, sy = e.clientY, ox = o.x, oy = o.y, ob = o.base, ow = o.w, oh = o.h, ar = ow / oh;
           function mvf(ev) {
             var dx = (ev.clientX - sx) / st.s, dy = (ev.clientY - sy) / st.s, pg = st.pages[st.cur];
-            if (mode === "move") { o.x = Math.max(0, Math.min(pg.w - 8, ox + dx)); o.y = Math.max(0, Math.min(pg.h - 8, oy + dy)); }
+            if (mode === "move") { o.x = Math.max(0, Math.min(pg.w - 8, ox + dx)); o.y = Math.max(0, Math.min(pg.h - 8, oy + dy)); if (o.t === "retext") { o.base = ob + (o.y - oy); } }
             else { o.w = Math.max(10, ow + dx); o.h = o.t === "img" ? o.w / ar : Math.max(6, oh + dy); }
             place(o, box);
           }
-          function up() { h.removeEventListener("pointermove", mvf); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); commit(); }
+          function up() { h.removeEventListener("pointermove", mvf); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); commit(); if (o.t === "retext") { var keepSel = st.sel; paint(); } }
           h.addEventListener("pointermove", mvf); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
         });
+      }
+      /* new text on an empty spot: copy font, size, colour and baseline from the nearest line of text (same row first) */
+      function newText(p) {
+        var o = { t: "text", text: "", size: +$("#sz", r).value || 16, color: $("#cl", r).value, x: p.x, y: p.y - 8 };
+        var lines = st.lines[st.cur] || [], best = null, bd = 1e9, rowHit = false;
+        lines.forEach(function (ln) {
+          var g = lineGeom(ln), inRow = p.y >= g.y - g.h * 0.35 && p.y <= g.y + g.h * 1.35;
+          var dx = p.x < g.x ? g.x - p.x : p.x > g.x + g.w ? p.x - (g.x + g.w) : 0, dy = p.y < g.y ? g.y - p.y : p.y > g.y + g.h ? p.y - (g.y + g.h) : 0;
+          var d = inRow ? dx : 1e6 + Math.sqrt(dx * dx + dy * dy);
+          if (!inRow && (dy > ln.size * 2.5 || dx > ln.size * 12)) return;
+          if (d < bd) { bd = d; best = ln; rowHit = inRow; }
+        });
+        if (best) {
+          var fo = best.fo, look = pickLook(fo && fo.name, fo), col = sampleColors(lineGeom(best), cv, st.pages[st.cur].w);
+          o.size = Math.round(best.size * 10) / 10; o.color = col.fg;
+          o.fam = '"' + best.fn + '", "' + lookFace(look) + '", ' + (best.sty.fontFamily || "sans-serif"); o.pdfName = fo && fo.name; o.look = look;
+          if (rowHit) o.y = best.base - o.size * 0.9465;
+        }
+        textSize(o); return o;
       }
       function add(o) { o.id = st.nid++; st.objs[st.cur].push(o); st.sel = null; select(o, true); commit(); return o; }
       function centerPos(w, h) { var pg = st.pages[st.cur]; return { x: Math.max(0, (pg.w - w) / 2), y: Math.max(0, pg.h / 3 - h / 2) }; }
@@ -583,9 +607,9 @@
         if (e.target !== ly || st.tool) return;
         var now = Date.now(), dx = e.clientX - lastTap.x, dy = e.clientY - lastTap.y;
         if (now - lastTap.t < 380 && dx * dx + dy * dy < 900) {
-          lastTap.t = 0; e.preventDefault(); clearHover();
+          lastTap.t = 0; e.preventDefault(); e.stopImmediatePropagation(); clearHover();
           var p0 = pt(e);
-          if (!editAt(p0)) { var o = { t: "text", text: "", size: +$("#sz", r).value || 16, color: $("#cl", r).value, x: p0.x, y: p0.y - 8 }; textSize(o); add(o); }
+          if (!editAt(p0)) { add(newText(p0)); }
           return;
         }
         lastTap = { t: now, x: e.clientX, y: e.clientY };
@@ -596,7 +620,7 @@
         if (!st.tool) { if (st.sel) { st.sel = null; paint(); updDel(); } return; }
         e.preventDefault();
         if (st.tool === "text") {
-          var o = { t: "text", text: "", size: +$("#sz", r).value || 16, color: $("#cl", r).value, x: p.x, y: p.y - 8 }; textSize(o); add(o); setTool(null); return;
+          add(newText(p)); setTool(null); return;
         }
         var kind = st.tool, o2 = { t: kind === "white" ? "white" : "hl", x: p.x, y: p.y, w: 1, h: 1 };
         st.objs[st.cur].push(o2); st.sel = null; paint();
@@ -687,6 +711,14 @@
                 var pg = pages[i], info = st.pages[i], box = { x: info.view[0], y: info.view[1], w: info.view[2] - info.view[0], h: info.view[3] - info.view[1] }, rot = info.rot;
                 list.forEach(function (o) {
                   if (o.t === "text") {
+                    if (o.pdfName || o.look) {
+                      o.text.split("\n").forEach(function (line, li) {
+                        if (!line.trim()) return;
+                        var lo = { x: o.x, base: o.y + li * o.size * 1.2 + o.size * .9465, size: o.size, color: o.color, pdfName: o.pdfName, look: o.look || "sans-r", text: line, nocover: true };
+                        chain = chain.then(function () { return drawRetext(doc, L, pg, i, box, rot, lo, cache); }).then(function (res) { bad += res.bad; if (res.how === "pdf") same++; else if (res.how === "mix") mix++; else close++; });
+                      });
+                      return;
+                    }
                     var sc = safeText(font, o.text); bad += sc.bad;
                     sc.text.split("\n").forEach(function (line, li) {
                       if (!line) return;
